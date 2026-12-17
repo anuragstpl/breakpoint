@@ -322,4 +322,3 @@ licence notice stays with it.
 - [whisper.cpp](https://github.com/ggml-org/whisper.cpp) via [whisper-rs](https://github.com/tazz4843/whisper-rs)
   for on-device speech to text.
 - Continent outlines for the globe ball from [Natural Earth](https://www.naturalearthdata.com) (public domain).
-- Inspired by [OpenSky](https://github.com/Abhishek764/opensky).
