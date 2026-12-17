@@ -1,0 +1,10 @@
+# Shared build settings (committed). Machine-specific paths live in src-tauri/.cargo/config.toml.
+
+# Build the Visual C++ runtime into breakpoint.exe, so the app starts on PCs without the
+# Visual C++ Redistributable (whisper.cpp would otherwise need MSVCP140.dll). The cmake crate
+# picks this up and builds whisper.cpp with the static runtime (/MT) too.
+[target.x86_64-pc-windows-msvc]
+rustflags = ["-C", "target-feature=+crt-static"]
+
+[target.aarch64-pc-windows-msvc]
+rustflags = ["-C", "target-feature=+crt-static"]
