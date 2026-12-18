@@ -93,8 +93,7 @@ async fn work(app: &AppHandle, agent: &Agent, request: &str) -> anyhow::Result<S
     let backend = Backend::from_settings(&s)?;
     let price = pricing::price(&s.provider, &s.effective_model());
     let mut tally = Tally::new(&s.provider);
-    let device = app.state::<Device>();
-    let control = device.status()["control"].as_bool().unwrap_or(false);
+    let control = crate::device::status(app).await["control"].as_bool().unwrap_or(false);
     let tools = tools(control);
     let system = system_prompt(control, &s.instructions);
 
@@ -226,7 +225,7 @@ async fn act(app: &AppHandle, agent: &Agent, s: &store::Settings, name: &str, a:
         Err(e) => return format!("Failed: {e}"),
     };
     // Show the model what changed.
-    if app.state::<Device>().status()["control"].as_bool().unwrap_or(false) {
+    if crate::device::status(app).await["control"].as_bool().unwrap_or(false) {
         let settle = match name {
             "open_app" | "open_link" => 1500,
             "read_screen" | "wait" => 0,

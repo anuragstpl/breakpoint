@@ -55,6 +55,13 @@ impl Device {
     }
 }
 
+/// `Device::status` off the main thread: an Android plugin call made from the main thread waits for the
+/// main thread, and never returns.
+pub async fn status(app: &tauri::AppHandle) -> Value {
+    let app = app.clone();
+    tokio::task::spawn_blocking(move || app.state::<Device>().status()).await.unwrap_or_else(|_| json!({"control": false}))
+}
+
 #[cfg(target_os = "android")]
 fn plugin_error(e: &str) -> String {
     // The plugin's own message, without the bridge's wrapping.

@@ -40,17 +40,20 @@ fn phone_providers() -> Vec<Value> {
         .collect()
 }
 
+// Commands that reach the Android plugin are async: a plain command runs on the main thread, where a
+// plugin call can never be answered.
 #[tauri::command]
-fn get_state(app: AppHandle, remote: State<'_, Arc<remote::Remote>>) -> Value {
+async fn get_state(app: AppHandle, remote: State<'_, Arc<remote::Remote>>) -> R<Value> {
     let s = store::settings();
-    json!({
+    let device = device::status(&app).await;
+    Ok(json!({
         "settings": s,
         "providers": phone_providers(),
-        "device": app.state::<device::Device>().status(),
+        "device": device,
         "remote_connected": remote.connected.load(Ordering::SeqCst),
         "stt_keys": {"groq": store::has_key("groq"), "openai": store::has_key("openai")},
         "version": env!("CARGO_PKG_VERSION"),
-    })
+    }))
 }
 
 #[tauri::command]
@@ -121,8 +124,8 @@ fn decide(agent: State<'_, Arc<agent::Agent>>, allow: bool, note: Option<String>
 }
 
 #[tauri::command]
-fn device_status(app: AppHandle) -> Value {
-    app.state::<device::Device>().status()
+async fn device_status(app: AppHandle) -> Value {
+    device::status(&app).await
 }
 
 /// Open Android's accessibility settings, where the user turns Breakpoint on.
