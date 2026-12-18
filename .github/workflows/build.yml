@@ -198,6 +198,20 @@ jobs:
           cargo build --manifest-path src-tauri/Cargo.toml --release --lib --target aarch64-apple-ios --features tauri/custom-protocol
           PROJ=$(ls -d src-tauri/gen/apple/*.xcodeproj | head -1)
           SCHEME="$(basename "$PROJ" .xcodeproj)_iOS"
+          # The privacy texts (microphone, camera, local network) and link schemes from Info.ios.plist:
+          # `tauri ios build` merges them, and this build doesn't run it.
+          python3 - <<'PY'
+          import glob, plistlib, sys
+          extra = plistlib.load(open("src-tauri/Info.ios.plist", "rb"))
+          found = glob.glob("src-tauri/gen/apple/*_iOS/Info.plist")
+          if not found:
+              sys.exit("no Info.plist found under src-tauri/gen/apple")
+          for p in found:
+              d = plistlib.load(open(p, "rb"))
+              d.update(extra)
+              plistlib.dump(d, open(p, "wb"))
+              print("merged into", p, sorted(extra))
+          PY
           grep -n "libapp\|Externals" "$PROJ/project.pbxproj" | head -20 || true
           for cfg in release Release; do
             mkdir -p "src-tauri/gen/apple/Externals/arm64/$cfg"

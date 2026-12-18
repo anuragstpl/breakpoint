@@ -64,6 +64,7 @@ while working and red when muted.
 - [Voice](#voice)
 - [Using it](#using-it)
 - [Phone calls](#phone-calls)
+- [Phone app (Android and iPhone)](#phone-app-android-and-iphone)
 - [Safety and privacy](#safety-and-privacy)
 - [Configuration](#configuration)
 - [Building from source](#building-from-source)
@@ -84,6 +85,8 @@ Get the latest version from the [Releases page](https://github.com/anuragstpl/br
 | Linux, Debian / Ubuntu / Mint | `Breakpoint_x.y.z_amd64.deb` | `sudo apt install ./Breakpoint_*.deb` |
 | Linux, Fedora / openSUSE | `Breakpoint-x.y.z-1.x86_64.rpm` | `sudo dnf install ./Breakpoint-*.rpm` |
 | Linux, any distribution | `Breakpoint_x.y.z_amd64.AppImage` | `chmod +x Breakpoint_*.AppImage`, then run it. |
+| Android 8 or later | `Breakpoint_x.y.z_android.apk` | The [phone app](#phone-app-android-and-iphone). Allow installing from your browser or file manager. |
+| iPhone (iOS 15 or later) | `Breakpoint_x.y.z_ios_unsigned.ipa` | Unsigned: install with AltStore or Sideloadly (see [below](#on-iphone)). |
 
 **The builds are not code-signed yet**, so your system will warn you the first time:
 
@@ -242,6 +245,57 @@ works only if an installed app, such as a softphone, handles those links.
 Every call needs your approval, including calls the agent makes during a task ("call the restaurant on
 this page"). Numbers can also be spoken: *"dial nine eight double seven …"*.
 
+## Phone app (Android and iPhone)
+
+The Breakpoint phone app does two jobs:
+
+1. **A remote for your computer.** Pair it once, then say or type requests from anywhere on your Wi-Fi.
+   You see each step as it happens, answer the *Allow?* questions, mute the computer's microphone and press
+   Stop.
+2. **An assistant on the phone itself.** It uses your own model key (Anthropic, OpenAI, Gemini, DeepSeek,
+   Groq, OpenRouter, a server on your network…), like the desktop app.
+
+### Pairing with your computer
+
+1. On the computer, open **Settings → Phone app** and turn on **Let my phone control this computer**. A QR
+   code appears. On Windows, allow Breakpoint on **private networks** if the firewall asks.
+2. On the phone, tap **My computer → Pair** (or **Settings → Scan pairing code**) and scan it. Both need
+   to be on the same Wi-Fi.
+
+The connection is encrypted with TLS. The phone pins the computer's certificate fingerprint, which comes
+from the QR code, so another device on the network can't pretend to be your computer. Every connection
+also needs the pairing token from the code. **Forget paired phones** on the computer makes a new code and
+disconnects every phone. Requests sent to the computer use the computer's own model and speech settings.
+
+### On Android
+
+Breakpoint can see and use the screen through Android's **accessibility service**, the same mechanism screen
+readers use. With it on, *"Send 'on my way' to Mom on WhatsApp"*, *"turn on the hotspot"* or *"set an alarm
+for 6:30"* work by reading the controls on screen and tapping, typing and scrolling. It works from the list
+of controls, not screenshots, so any model works and steps are cheap.
+
+- Turn it on in **Settings → Phone control → Turn on**, then switch on **Breakpoint** under *Downloaded
+  apps*. Android 13 and later block this for apps installed outside the Play Store until you allow it:
+  **App info → ⋮ → Allow restricted settings**, then try again.
+- It acts only while doing something you asked. It never types passwords or one-time codes, and it asks
+  before sending, paying, deleting, posting or calling.
+
+### On iPhone
+
+iOS doesn't let any app control other apps, so on an iPhone Breakpoint works through **links**: calls, texts,
+e-mail, maps, web pages, WhatsApp and your **Shortcuts** (*"run my Good night shortcut"*). For anything else,
+make a Shortcut and ask Breakpoint to run it. The iPhone is a full remote for your computer.
+
+The iPhone build isn't signed, because publishing to the App Store needs a paid Apple developer account.
+To install it, use [AltStore](https://altstore.io) or [Sideloadly](https://sideloadly.io), which sign the
+`.ipa` with your own Apple ID. With a free Apple ID the app has to be refreshed every 7 days.
+
+### Voice on the phone
+
+Tap the microphone, speak, and tap it again. Requests to the computer are transcribed by the computer's
+speech settings. Requests to the phone use a Groq (free) or OpenAI key from **Settings → Voice**. Your
+keyboard's own microphone button works everywhere too.
+
 ## Safety and privacy
 
 - **What leaves your computer:** screenshots, the list of on-screen controls and your request go to the
@@ -309,8 +363,22 @@ Installers are written to `src-tauri/target/release/bundle/`. Windows builds inc
 
 **Checks:** `cargo test` in `src-tauri` runs the Rust tests; `npm run check` typechecks the front end.
 
+**Phone app:** the code is in [`mobile/`](mobile). It's a separate Tauri 2 app that reuses the desktop's
+model clients and ball animations. Install its packages and the desktop's (`npm install` in both folders),
+then:
+
+```sh
+cd mobile
+npx tauri android build --apk        # needs Android Studio's SDK and NDK, and JDK 17
+npx tauri ios build                  # macOS with Xcode and an Apple developer team
+cd src-tauri && cargo test           # Rust tests, including the pinned connection
+```
+
+The Android project, including the accessibility service, lives in `mobile/src-tauri/gen/android`. Release
+APKs are signed when `mobile/src-tauri/gen/android/keystore.properties` points to a keystore (git ignores it).
+
 **Automated builds:** [`.github/workflows/build.yml`](.github/workflows/build.yml) builds Windows, both
-macOS versions and Linux on GitHub. Run it from the **Actions** tab, or push a tag such as `v0.2.0` to build and attach
+macOS versions, Linux, Android and an unsigned iPhone app on GitHub. Run it from the **Actions** tab, or push a tag such as `v0.2.0` to build and attach
 the installers to a GitHub release.
 
 ## Project layout
@@ -334,7 +402,12 @@ src-tauri/src/           Rust backend
   commands.rs            instant commands
   safety.rs              review rules
   pricing.rs             per-task cost
+  remote.rs              the phone remote: pinned-TLS WebSocket server and pairing QR code
   engine.rs, api.rs      routing, state and the commands the UI calls
+mobile/                  the phone app (Tauri 2, Android and iPhone)
+  src/                   phone UI (Svelte)
+  src-tauri/src/         agent.rs (phone assistant), remote.rs (link to the computer), device.rs, store.rs
+  src-tauri/gen/android/ Android project; BreakpointService.kt is the accessibility service
 ```
 
 ## Known limits
@@ -347,6 +420,9 @@ src-tauri/src/           Rust backend
 - **On-device Whisper runs on the CPU on Windows and Linux**: about a second per command on a fast, idle PC, but many
   seconds on a busy or power-limited laptop. A Groq or Speechify key is faster there.
 - **Local models are slow without a GPU.** A small vision model on a laptop CPU can take minutes per step.
+- **The phone app is new and not yet tested on real phones.** Both builds compile in CI; the Android app has
+  only been opened on an emulator, and the iPhone app hasn't been run yet. Screen control on Android works with apps that expose their controls to
+  accessibility; some games and custom-drawn apps don't.
 - **Unsigned builds** trigger SmartScreen and Gatekeeper warnings (see [Download](#download)).
 
 ## Contributing
