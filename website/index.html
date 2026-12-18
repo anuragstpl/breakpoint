@@ -1,0 +1,585 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Breakpoint: control your computer by voice or text, with any AI model</title>
+<meta name="description" content="Breakpoint is a free, open-source assistant for Windows and macOS. Say or type a task, and it clicks, types and scrolls through your apps until it's done, with Claude, GPT, Gemini or a local model.">
+<meta name="theme-color" content="#17123b">
+<link rel="icon" href="/logo.svg" type="image/svg+xml">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Breakpoint: tell your computer what to do, and watch it happen">
+<meta property="og:description" content="A free, open-source assistant that clicks, types and scrolls through your apps for you. Voice or text, any AI model, Windows and macOS.">
+<meta property="og:image" content="https://raw.githubusercontent.com/anuragstpl/breakpoint/main/website/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Breakpoint: tell your computer what to do, and watch it happen">
+<meta name="twitter:description" content="A free, open-source assistant that clicks, types and scrolls through your apps for you. Voice or text, any AI model.">
+<meta name="twitter:image" content="https://raw.githubusercontent.com/anuragstpl/breakpoint/main/website/og.png">
+<link rel="preload" href="/bricolage.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/instrument-sans.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face { font-family: "Bricolage"; src: url("/bricolage.woff2") format("woff2"); font-weight: 200 800; font-stretch: 75% 100%; font-display: swap; }
+@font-face { font-family: "Instrument Sans"; src: url("/instrument-sans.woff2") format("woff2"); font-weight: 400 700; font-stretch: 75% 100%; font-display: swap; }
+@font-face { font-family: "JetBrains Mono"; src: url("/jetbrains-mono.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+
+:root {
+  --night: #17123b;
+  --night-2: #1f1950;
+  --glass: rgba(16, 14, 34, 0.9);
+  --moon: #f2efff;
+  --haze: #b3acdd;
+  --dim: #8a83b8;
+  --line: rgba(242, 239, 255, 0.13);
+  --violet: #7c5cff;
+  --pink: #ec4899;
+  --listen: #34d27b;
+  --work: #f5a524;
+  --review: #facc15;
+  --grad: linear-gradient(120deg, var(--violet), var(--pink));
+  --display: "Bricolage", "Segoe UI", system-ui, sans-serif;
+  --text: "Instrument Sans", "Segoe UI", system-ui, sans-serif;
+  --mono: "JetBrains Mono", "Cascadia Code", Consolas, monospace;
+  --wrap: min(1160px, 100% - 48px);
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--night);
+  color: var(--moon);
+  font-family: var(--text);
+  font-size: 1.125rem;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+a { color: inherit; }
+img, video { display: block; max-width: 100%; }
+:focus-visible { outline: 3px solid var(--review); outline-offset: 3px; border-radius: 6px; }
+.wrap { width: var(--wrap); margin-inline: auto; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* ---------- top ---------- */
+.top { position: absolute; inset: 0 0 auto; z-index: 3; }
+.top .wrap { display: flex; align-items: center; gap: 28px; height: 76px; }
+.brand { display: flex; align-items: center; gap: 11px; text-decoration: none; font-family: var(--display); font-weight: 750; font-size: 1.3rem; letter-spacing: -0.01em; }
+.brand img { width: 32px; height: 32px; }
+.top nav { margin-left: auto; display: flex; gap: 26px; font-size: 0.98rem; }
+.top nav a { text-decoration: none; color: var(--haze); }
+.top nav a:hover { color: var(--moon); }
+.gh { white-space: nowrap; display: inline-flex; align-items: center; gap: 8px; padding: 8px 15px; border: 1px solid var(--line); border-radius: 999px; text-decoration: none; font-size: 0.95rem; font-weight: 600; }
+.gh:hover { border-color: var(--haze); }
+.gh svg { width: 17px; height: 17px; fill: currentColor; }
+
+/* ---------- hero ---------- */
+.hero {
+  position: relative;
+  overflow: hidden;
+  padding: 150px 0 110px;
+  background:
+    radial-gradient(55% 60% at 12% 18%, rgba(93, 76, 255, 0.5), transparent 62%),
+    radial-gradient(45% 55% at 92% 78%, rgba(236, 72, 153, 0.3), transparent 62%),
+    radial-gradient(40% 45% at 75% 8%, rgba(56, 189, 248, 0.22), transparent 60%),
+    var(--night);
+}
+.hero h1 {
+  margin: 0;
+  max-width: 15ch;
+  font-family: var(--display);
+  font-weight: 800;
+  font-stretch: 92%;
+  font-size: clamp(3rem, 7.6vw, 6.6rem);
+  line-height: 0.95;
+  letter-spacing: -0.016em;
+}
+.lede { margin: 30px 0 0; max-width: 58ch; color: var(--haze); font-size: clamp(1.1rem, 1.6vw, 1.28rem); }
+.ctas { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 34px; }
+.btn { display: inline-flex; align-items: center; gap: 10px; height: 54px; padding: 0 26px; border-radius: 14px; font-weight: 650; font-size: 1.05rem; text-decoration: none; }
+.btn.primary { background: var(--grad); color: #fff; box-shadow: 0 14px 36px rgba(124, 92, 255, 0.4); }
+.btn.primary:hover { filter: brightness(1.08); }
+.btn.quiet { border: 1px solid var(--line); background: rgba(255, 255, 255, 0.04); }
+.btn.quiet:hover { border-color: var(--haze); }
+.btn svg { width: 20px; height: 20px; fill: currentColor; }
+
+/* The bar: Breakpoint's own pill, at poster size. */
+.stage { margin-top: 74px; max-width: 980px; }
+.bar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  height: 88px;
+  padding: 0 14px 0 18px;
+  border-radius: 999px;
+  background: var(--glass);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 30px 80px rgba(5, 3, 20, 0.55);
+}
+.bar::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  padding: 1.5px;
+  background: var(--grad);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  opacity: 0;
+  transition: opacity 0.35s;
+}
+.stage[data-state="working"] .bar::before, .stage[data-state="review"] .bar::before { opacity: 1; }
+.say { flex: 1; min-width: 0; font-size: clamp(1.05rem, 2.1vw, 1.55rem); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.say .hint { color: var(--dim); font-weight: 500; }
+.caret { display: inline-block; width: 2px; height: 1.1em; margin-left: 2px; vertical-align: -0.15em; background: var(--violet); animation: blink 1s steps(2) infinite; }
+.chip { flex: none; padding: 8px 15px; border-radius: 999px; background: rgba(255, 255, 255, 0.07); color: var(--haze); font-size: 0.95rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.stage[data-state="review"] .chip { color: #1d1400; background: var(--review); }
+.stage[data-state="done"] .chip { color: var(--listen); background: rgba(52, 210, 123, 0.12); }
+
+.orb { --c: var(--listen); --c2: #15803d; position: relative; flex: none; width: 52px; height: 52px; display: grid; place-items: center; }
+.orb::before { content: ""; position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(circle, color-mix(in srgb, var(--c) 45%, transparent), transparent 70%); animation: breathe 2.6s ease-in-out infinite; }
+.orb::after { content: ""; width: 62%; height: 62%; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff 0%, color-mix(in srgb, var(--c) 60%, #fff) 18%, var(--c) 55%, var(--c2) 100%); box-shadow: 0 0 16px color-mix(in srgb, var(--c) 70%, transparent); transition: background 0.3s; }
+.orb .ring { position: absolute; inset: 0; border-radius: 50%; border: 2.5px solid transparent; opacity: 0; }
+.orb.working, .orb.review { --c: var(--work); --c2: #c2410c; }
+.orb.review { --c: var(--review); --c2: #a16207; }
+.orb.working .ring, .orb.review .ring { opacity: 1; border-top-color: var(--work); border-right-color: var(--c2); animation: spin 0.9s linear infinite; }
+.orb.review .ring { animation-duration: 2s; }
+.orb.small { width: 30px; height: 30px; }
+
+.feed {
+  list-style: none;
+  margin: 14px 0 0 0;
+  padding: 18px 26px;
+  min-height: 214px;
+  border-radius: 22px;
+  background: rgba(16, 14, 34, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  font-family: var(--mono);
+  font-size: clamp(0.78rem, 1.2vw, 0.95rem);
+  color: var(--haze);
+}
+.feed li span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.feed li { display: flex; gap: 14px; padding: 4px 0; animation: line-in 0.3s cubic-bezier(0.2, 0.8, 0.2, 1); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.feed li b { flex: none; width: 1em; text-align: center; color: var(--dim); }
+.feed li.say-line { font-family: var(--text); font-weight: 650; color: var(--moon); font-size: 1.08em; }
+.feed li.say-line b { color: var(--violet); }
+.feed li.think b { color: var(--pink); }
+.feed li.think { font-family: var(--text); color: var(--moon); }
+.feed li.answer { font-family: var(--text); color: var(--moon); font-weight: 600; }
+.feed li.answer b { color: var(--listen); }
+.feed li.answer em { font-style: normal; color: var(--dim); font-weight: 500; margin-left: 4px; }
+.feed li.ask { font-family: var(--text); color: #1d1400; background: var(--review); border-radius: 10px; padding: 6px 12px; margin: 6px 0; width: max-content; max-width: 100%; font-weight: 650; }
+.feed li.ask b { color: #1d1400; }
+
+/* ---------- sections ---------- */
+section { padding: 120px 0; }
+h2 { margin: 0 0 18px; font-family: var(--display); font-weight: 760; font-stretch: 92%; font-size: clamp(2.2rem, 4.6vw, 3.8rem); line-height: 1; letter-spacing: -0.03em; max-width: 18ch; }
+.intro { margin: 0 0 56px; max-width: 60ch; color: var(--haze); }
+
+/* demo */
+.demo { padding-top: 40px; }
+.screen { border-radius: 20px; overflow: hidden; border: 1px solid var(--line); box-shadow: 0 40px 100px rgba(4, 2, 18, 0.6); background: #000; }
+.screen video { width: 100%; aspect-ratio: 16 / 9; }
+.note { margin-top: 14px; color: var(--dim); font-size: 0.95rem; }
+
+/* how a task runs: the orb's own states, in order */
+.how { background: linear-gradient(180deg, var(--night), var(--night-2) 60%, var(--night)); }
+.steps { list-style: none; margin: 0; padding: 0; position: relative; }
+.steps::before { content: ""; position: absolute; left: 25px; top: 30px; bottom: 60px; width: 2px; background: linear-gradient(180deg, var(--listen), var(--work) 38%, var(--review) 66%, var(--listen)); opacity: 0.55; }
+.step { position: relative; display: grid; grid-template-columns: 52px 220px minmax(0, 1fr); gap: 0 32px; padding: 0 0 64px; }
+.step:last-child { padding-bottom: 0; }
+.step .orb { margin-top: 2px; background: var(--night-2); border-radius: 50%; }
+.state { margin-top: 12px; font-weight: 650; color: var(--haze); font-size: 1rem; }
+.step h3 { margin: 6px 0 10px; font-family: var(--display); font-weight: 720; font-size: clamp(1.45rem, 2.3vw, 1.9rem); letter-spacing: -0.015em; line-height: 1.15; }
+.step p { margin: 0; max-width: 60ch; color: var(--haze); }
+.done-mark { width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; background: rgba(52, 210, 123, 0.14); border: 2px solid var(--listen); color: var(--listen); font-size: 1.5rem; font-weight: 800; }
+
+/* models */
+.models .cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; border-top: 1px solid var(--line); }
+.models .col { padding: 34px 32px 10px 0; }
+.models .col + .col { padding-left: 32px; border-left: 1px solid var(--line); }
+.models h3 { margin: 0 0 12px; font-family: var(--display); font-size: 1.45rem; font-weight: 720; letter-spacing: -0.01em; }
+.models p { margin: 0; color: var(--haze); }
+.names { margin: 14px 0 0; font-family: var(--display); font-weight: 650; font-size: 1.22rem; line-height: 1.45; color: var(--moon); }
+.pick { margin-top: 46px; padding: 18px 22px; border-radius: 14px; background: rgba(124, 92, 255, 0.12); border: 1px solid rgba(124, 92, 255, 0.35); color: var(--moon); max-width: 70ch; }
+
+/* balls */
+.balls { padding-top: 60px; }
+.ball-row { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; margin-top: 30px; }
+.ball-row figure { margin: 0; text-align: center; }
+.ball-row img { width: 120px; height: 120px; margin: 0 auto; }
+.ball-row figcaption { margin-top: 4px; color: var(--haze); font-size: 0.98rem; }
+.legend { display: flex; flex-wrap: wrap; gap: 22px; margin-top: 34px; color: var(--haze); font-size: 1rem; }
+.legend span { display: inline-flex; align-items: center; gap: 9px; }
+.legend i { width: 12px; height: 12px; border-radius: 50%; }
+
+/* privacy */
+.privacy .grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 64px; align-items: start; }
+.privacy h2 { max-width: 14ch; }
+.facts { list-style: none; margin: 0; padding: 0; }
+.facts li { padding: 20px 0; border-top: 1px solid var(--line); color: var(--haze); }
+.facts li:last-child { border-bottom: 1px solid var(--line); }
+.facts strong { display: block; color: var(--moon); font-weight: 650; margin-bottom: 4px; }
+
+/* start */
+.start .grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 56px; align-items: start; }
+.code { position: relative; border-radius: 18px; background: #0f0c27; border: 1px solid var(--line); }
+.code pre { margin: 0; padding: 58px 28px 26px; overflow-x: auto; font-family: var(--mono); font-size: 0.98rem; line-height: 1.8; color: var(--moon); }
+.code pre span { color: var(--dim); user-select: none; }
+.copy { position: absolute; top: 14px; right: 14px; padding: 7px 13px; border-radius: 9px; border: 1px solid var(--line); background: rgba(255, 255, 255, 0.05); color: var(--haze); font: 600 0.88rem var(--text); cursor: pointer; }
+.copy:hover { color: var(--moon); border-color: var(--haze); }
+.after { list-style: none; counter-reset: s; margin: 0; padding: 0; }
+.after li { counter-increment: s; display: grid; grid-template-columns: 38px 1fr; gap: 14px; padding: 0 0 22px; color: var(--haze); }
+.after li::before { content: counter(s); width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; background: rgba(255, 255, 255, 0.07); color: var(--moon); font-weight: 700; font-size: 0.95rem; }
+.after strong { color: var(--moon); }
+.after kbd { font: 600 0.9rem var(--text); padding: 2px 8px; border-radius: 6px; border: 1px solid var(--line); border-bottom-width: 2px; background: rgba(255, 255, 255, 0.05); color: var(--moon); white-space: nowrap; }
+.reqs { margin-top: 18px; color: var(--dim); font-size: 0.98rem; }
+.reqs a { color: var(--haze); }
+
+/* end */
+.end { padding: 130px 0 70px; text-align: center; background: radial-gradient(50% 60% at 50% 30%, rgba(124, 92, 255, 0.3), transparent 70%), var(--night); }
+.end img.logo { width: 92px; height: 92px; margin: 0 auto 22px; filter: drop-shadow(0 16px 40px rgba(124, 92, 255, 0.5)); }
+.end h2 { margin: 0 auto 14px; max-width: none; }
+.end p { margin: 0 auto 32px; color: var(--haze); max-width: 50ch; }
+.end .ctas { justify-content: center; }
+footer { padding: 34px 0 46px; border-top: 1px solid var(--line); color: var(--dim); font-size: 0.95rem; }
+footer .wrap { display: flex; flex-wrap: wrap; gap: 12px 28px; justify-content: space-between; }
+footer nav { display: flex; gap: 22px; }
+footer a { color: var(--haze); text-decoration: none; }
+footer a:hover { color: var(--moon); }
+
+@keyframes blink { 50% { opacity: 0; } }
+@keyframes breathe { 0%, 100% { opacity: 0.55; } 50% { opacity: 1; } }
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes line-in { from { opacity: 0; transform: translateY(6px); } }
+
+@media (max-width: 900px) {
+  .top nav { display: none; }
+  .gh { margin-left: auto; }
+  .step { grid-template-columns: 52px 1fr; }
+  .step .state { grid-column: 2; margin-top: 0; }
+  .step .body { grid-column: 2; }
+  .models .cols { grid-template-columns: 1fr; }
+  .models .col, .models .col + .col { padding: 28px 0; border-left: 0; border-bottom: 1px solid var(--line); }
+  .ball-row { grid-template-columns: repeat(3, 1fr); row-gap: 26px; }
+  .privacy .grid, .start .grid { grid-template-columns: minmax(0, 1fr); gap: 36px; }
+}
+@media (max-width: 600px) {
+  section { padding: 84px 0; }
+  .hero { padding: 120px 0 80px; }
+  .bar { height: 66px; gap: 12px; padding: 0 10px 0 12px; }
+  .orb { width: 40px; height: 40px; }
+  .chip { display: none; }
+  .feed { padding: 14px 16px; min-height: 190px; }
+  .ball-row img { width: 96px; height: 96px; }
+  .btn { width: 100%; justify-content: center; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="/"><img src="/logo.svg" alt="">Breakpoint</a>
+    <nav aria-label="Sections">
+      <a href="#demo">Demo</a>
+      <a href="#how">How it works</a>
+      <a href="#models">Models</a>
+      <a href="#privacy">Privacy</a>
+      <a href="#start">Get started</a>
+    </nav>
+    <a class="gh" href="https://github.com/anuragstpl/breakpoint">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3 6.5 7 .8-5.2 4.8 1.4 7L12 17.6 5.8 21.1l1.4-7L2 9.3l7-.8z"/></svg>Star on GitHub
+    </a>
+  </div>
+</header>
+
+<main>
+<section class="hero">
+  <div class="wrap">
+    <h1>Tell your computer what to do, and watch it happen.</h1>
+    <p class="lede">Breakpoint is a free, open-source assistant for Windows and macOS. Say or type a task, and it looks at your screen, then clicks, types and scrolls until the job is done. Use Claude, GPT, Gemini, or a model running on your own machine.</p>
+    <div class="ctas">
+      <a class="btn primary" href="https://github.com/anuragstpl/breakpoint">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.53-1.34-1.29-1.7-1.29-1.7-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.71 1.26 3.37.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.42-2.69 5.39-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5z"/></svg>
+        Get Breakpoint on GitHub
+      </a>
+      <a class="btn quiet" href="#demo">Watch the 60-second demo</a>
+    </div>
+
+    <div class="stage" id="stage" data-state="listening" aria-hidden="true">
+      <div class="bar">
+        <span class="orb" id="orb"><span class="ring"></span></span>
+        <span class="say" id="say"><span class="hint">Say “Breakpoint, …” or press Alt+Shift+Space</span></span>
+        <span class="chip" id="chip">Listening…</span>
+      </div>
+      <ol class="feed" id="feed"></ol>
+    </div>
+    <p class="sr">An animation of Breakpoint's bar: a spoken request appears, the orb turns amber while it works, each step is listed, and the answer appears with what the task cost.</p>
+  </div>
+</section>
+
+<section class="demo" id="demo">
+  <div class="wrap">
+    <h2>See it run a task from start to finish</h2>
+    <p class="intro">A calculator sum, a sorted folder, and an email reply that waits for your OK before it sends. Turn the sound on for the narration.</p>
+    <div class="screen">
+      <video controls playsinline preload="metadata" poster="/demo-poster.jpg">
+        <source src="/breakpoint-demo.mp4" type="video/mp4">
+      </video>
+    </div>
+    <p class="note">An animated walkthrough of Breakpoint's interface, with narration and captions. 60 seconds.</p>
+  </div>
+</section>
+
+<section class="how" id="how">
+  <div class="wrap">
+    <h2>How a task runs</h2>
+    <p class="intro">The orb in the bar tells you where things stand: green while it listens, amber while it works, yellow when it needs your OK.</p>
+    <ol class="steps">
+      <li class="step">
+        <span class="orb"><span class="ring"></span></span>
+        <span class="state">Listening…</span>
+        <div class="body">
+          <h3>You ask, out loud or by typing</h3>
+          <p>Start with “Breakpoint, …” or press Alt+Shift+Space and type. Speech is turned into text on your own computer with Whisper, free and offline, or by Groq, OpenAI or Speechify if you prefer. Teach it names to spell right, and shortcuts like “my email”.</p>
+        </div>
+      </li>
+      <li class="step">
+        <span class="orb working"><span class="ring"></span></span>
+        <span class="state">Working…</span>
+        <div class="body">
+          <h3>It looks at the screen and acts</h3>
+          <p>Once the screen settles it takes a fresh screenshot and reads the controls on it through Windows UI Automation, so the model presses button 14 instead of guessing pixels. Password fields are never read. Quick requests like “open Spotify” or “volume up” skip the model altogether.</p>
+        </div>
+      </li>
+      <li class="step">
+        <span class="orb review"><span class="ring"></span></span>
+        <span class="state">Waiting for your OK</span>
+        <div class="body">
+          <h3>Anything risky waits for you</h3>
+          <p>Sending, paying, deleting, posting and phone calls pause for Allow, Deny, or Deny with a note. Press Esc twice to stop it, move the mouse to take over, or push the pointer into a screen corner for an emergency stop. Talk over it at any time to steer.</p>
+        </div>
+      </li>
+      <li class="step">
+        <span class="done-mark" aria-hidden="true">✓</span>
+        <span class="state">Done</span>
+        <div class="body">
+          <h3>You get the answer and the bill</h3>
+          <p>The result appears in the bar with what the task cost, when your provider's prices are known, or the tokens it used. Replies can be read aloud, and for two minutes afterwards you can follow up without the wake word.</p>
+        </div>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<section class="models" id="models">
+  <div class="wrap">
+    <h2>Bring any model</h2>
+    <p class="intro">The model needs to read screenshots and call tools. Pick a provider in Settings, test the connection, and you're set.</p>
+    <div class="cols">
+      <div class="col">
+        <h3>With an API key</h3>
+        <p>Keys are kept in Windows Credential Manager or the macOS Keychain, never in files.</p>
+        <p class="names">Anthropic, OpenAI, Google Gemini, OpenRouter, DeepSeek, xAI, Groq, Mistral, Together, Fireworks, or any OpenAI-compatible server</p>
+      </div>
+      <div class="col">
+        <h3>With an account you already have</h3>
+        <p>No key to copy. The Model page shows whether each tool is installed and signed in.</p>
+        <p class="names">ChatGPT through the Codex CLI, Gemini CLI, OpenCode, GitHub Models, OpenRouter sign-in</p>
+      </div>
+      <div class="col">
+        <h3>Entirely on your machine</h3>
+        <p>Pair a local vision model with on-device Whisper and nothing leaves your computer. You'll want a strong GPU.</p>
+        <p class="names">Ollama or LM Studio with a vision model such as qwen3-vl</p>
+      </div>
+    </div>
+    <p class="pick">A good place to start: Claude Sonnet 5.5 for multi-step tasks, Claude Haiku 5.5 when you want it cheap and fast.</p>
+  </div>
+</section>
+
+<section class="balls">
+  <div class="wrap">
+    <h2>When it's idle, it folds into a ball</h2>
+    <p class="intro">The bar tucks itself away until you need it. Pick one of six styles in Settings.</p>
+    <div class="ball-row">
+      <figure><img src="/ball-globe.png" alt="" width="120" height="120"><figcaption>Living globe</figcaption></figure>
+      <figure><img src="/ball-wave.png" alt="" width="120" height="120"><figcaption>Waveform ring</figcaption></figure>
+      <figure><img src="/ball-eye.png" alt="" width="120" height="120"><figcaption>Living eye</figcaption></figure>
+      <figure><img src="/ball-rings.png" alt="" width="120" height="120"><figcaption>Status rings</figcaption></figure>
+      <figure><img src="/ball-liquid.png" alt="" width="120" height="120"><figcaption>Liquid drop</figcaption></figure>
+      <figure><img src="/ball-pixel.png" alt="" width="120" height="120"><figcaption>Pixel buddy</figcaption></figure>
+    </div>
+    <div class="legend">
+      <span><i style="background:var(--listen)"></i>Listening</span>
+      <span><i style="background:var(--work)"></i>Working</span>
+      <span><i style="background:var(--review)"></i>Waiting for your OK</span>
+      <span><i style="background:#ef4444"></i>Microphone muted</span>
+    </div>
+  </div>
+</section>
+
+<section class="privacy" id="privacy">
+  <div class="wrap grid">
+    <div>
+      <h2>Nothing is sent to us. There's no telemetry.</h2>
+      <p class="intro">Here is exactly what leaves your computer, and where it goes.</p>
+    </div>
+    <ul class="facts">
+      <li><strong>Only to the services you pick</strong>Screenshots, the list of on-screen controls and your request go to the model provider you chose. Audio goes to the speech service you chose, or stays on your machine with Whisper.</li>
+      <li><strong>Screen text is never an instruction</strong>Text in web pages, emails and documents is treated as data, so a page can't tell Breakpoint what to do.</li>
+      <li><strong>It doesn't see itself</strong>Breakpoint hides its own windows from its screenshots, and from screen recordings unless you turn on Show in screen capture.</li>
+      <li><strong>Open to inspect</strong>Every line is on GitHub under the MIT licence, so you can read exactly what it sends and change it.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="start" id="start">
+  <div class="wrap">
+    <h2>Get started</h2>
+    <p class="intro">Build it from source, then pick a model. Check the <a href="https://github.com/anuragstpl/breakpoint/releases">Releases page</a> for installers.</p>
+    <div class="grid">
+      <div>
+        <div class="code">
+          <button class="copy" id="copy" type="button">Copy</button>
+<pre id="cmds"><span>$ </span>git clone https://github.com/anuragstpl/breakpoint.git
+<span>$ </span>cd breakpoint
+<span>$ </span>npm install
+<span>$ </span>npm run app</pre>
+        </div>
+        <p class="reqs">You'll need Rust, Node.js 20 or later, and CMake with LLVM for on-device Whisper. On Windows, install Visual Studio with “Desktop development with C++”. Full details are in the <a href="https://github.com/anuragstpl/breakpoint#building-from-source">README</a>.</p>
+      </div>
+      <ol class="after">
+        <li><span><strong>Pick a model.</strong> Open Settings → Model, choose a provider, paste a key or sign in, then click Test connection.</span></li>
+        <li><span><strong>On a Mac, grant access.</strong> Allow Accessibility, Screen Recording and Microphone in System Settings → Privacy &amp; Security.</span></li>
+        <li><span><strong>Give it a task.</strong> Press <kbd>Alt+Shift+Space</kbd> and type, or say “Breakpoint, open the calculator and work out 15% of 240”.</span></li>
+        <li><span><strong>Start small.</strong> Try harmless tasks first, and keep review before sensitive actions on. It's on by default.</span></li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<section class="end">
+  <div class="wrap">
+    <img class="logo" src="/logo.svg" alt="">
+    <h2>Free, open source, and yours to change</h2>
+    <p>Breakpoint is MIT licensed. Star it, try it, and send ideas or pull requests.</p>
+    <div class="ctas">
+      <a class="btn primary" href="https://github.com/anuragstpl/breakpoint">Get Breakpoint on GitHub</a>
+      <a class="btn quiet" href="https://github.com/anuragstpl/breakpoint/blob/main/CONTRIBUTING.md">Read how to contribute</a>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>Breakpoint is an independent open-source project. It isn't affiliated with OpenAI, Anthropic or any model provider.</span>
+    <nav aria-label="Project">
+      <a href="https://github.com/anuragstpl/breakpoint">GitHub</a>
+      <a href="https://github.com/anuragstpl/breakpoint/blob/main/LICENSE">MIT licence</a>
+      <a href="https://github.com/anuragstpl/breakpoint/blob/main/SECURITY.md">Security</a>
+    </nav>
+  </div>
+</footer>
+
+<script>
+(() => {
+  const stage = document.getElementById("stage");
+  const orb = document.getElementById("orb");
+  const say = document.getElementById("say");
+  const chip = document.getElementById("chip");
+  const feed = document.getElementById("feed");
+  const TASKS = [
+    { ask: "open the calculator and work out 15% of 240", think: "Opening Calculator to work it out.",
+      steps: ['Open calculator', 'Press button "Two"', 'Press button "Four"', 'Press button "Zero"', 'Press button "Multiply by"', 'Press button "Equals"'],
+      answer: "15% of 240 is 36.", cost: "2.9¢" },
+    { ask: "sort my Downloads folder by date", think: "Opening your Downloads folder.",
+      steps: ['Open Downloads', 'Press header item "Date modified"'],
+      answer: "Sorted Downloads by date, newest first.", cost: "2.2¢" },
+    { ask: "reply to Sam's last email and say I'll be 10 minutes late", think: null,
+      steps: ['Open Mail', 'Press list item "Sam Lee, Standup moved to 9:30"', 'Press button "Reply"', 'Type “Hi Sam, running about 10 minutes late.”'],
+      review: 'Allow this step? Press button "Send"', answer: "Replied to Sam: you'll be about 10 minutes late.", cost: "4.1¢" },
+  ];
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  const set = (state, label) => {
+    stage.dataset.state = state;
+    orb.className = "orb" + (state === "working" ? " working" : state === "review" ? " review" : "");
+    chip.textContent = label;
+  };
+  const line = (cls, icon, text, extra) => {
+    const li = document.createElement("li");
+    li.className = cls;
+    const b = document.createElement("b");
+    b.textContent = icon;
+    const s = document.createElement("span");
+    s.textContent = text;
+    li.append(b, s);
+    if (extra) { const em = document.createElement("em"); em.textContent = extra; s.append(em); }
+    feed.append(li);
+    while (feed.children.length > 6) feed.firstElementChild.remove();
+  };
+  const hint = () => { say.innerHTML = '<span class="hint">Say “Breakpoint, …” or press Alt+Shift+Space</span>'; };
+
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    const t = TASKS[0];
+    say.textContent = t.ask;
+    line("say-line", "›", t.ask);
+    line("think", "✦", t.think);
+    t.steps.slice(0, 3).forEach((s) => line("", "•", s));
+    line("answer", "✓", t.answer, t.cost);
+    set("done", t.cost);
+    return;
+  }
+
+  async function run() {
+    for (;;) {
+      for (const t of TASKS) {
+        feed.replaceChildren();
+        hint();
+        set("listening", "Listening…");
+        await wait(1300);
+        say.textContent = "";
+        const caret = document.createElement("i");
+        caret.className = "caret";
+        const txt = document.createElement("span");
+        say.append(txt, caret);
+        for (let i = 1; i <= t.ask.length; i++) { txt.textContent = t.ask.slice(0, i); await wait(38); }
+        await wait(500);
+        caret.remove();
+        line("say-line", "›", t.ask);
+        set("working", "Thinking…");
+        await wait(700);
+        if (t.think) { line("think", "✦", t.think); await wait(500); }
+        let n = 1;
+        for (const s of t.steps) { set("working", "Step " + n++); line("", "•", s); await wait(520); }
+        if (t.review) {
+          set("review", "Waiting for your OK");
+          line("ask", "!", t.review);
+          await wait(1900);
+          set("working", "Allowed");
+          await wait(700);
+        }
+        line("answer", "✓", t.answer, t.cost);
+        set("done", t.cost);
+        await wait(3200);
+      }
+    }
+  }
+  run();
+
+  document.getElementById("copy").addEventListener("click", async (e) => {
+    const text = document.getElementById("cmds").innerText.replace(/^\$ /gm, "");
+    try { await navigator.clipboard.writeText(text); e.target.textContent = "Copied"; }
+    catch { e.target.textContent = "Select and copy"; }
+    setTimeout(() => (e.target.textContent = "Copy"), 1800);
+  });
+})();
+</script>
+</body>
+</html>

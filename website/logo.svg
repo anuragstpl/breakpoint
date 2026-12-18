@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- Breakpoint: a glowing breakpoint dot beside lines of code. -->
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#5b7cff"/>
+      <stop offset="0.55" stop-color="#8b5cf6"/>
+      <stop offset="1" stop-color="#ec4899"/>
+    </linearGradient>
+    <radialGradient id="dot" cx="0.36" cy="0.32" r="0.75">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="0.35" stop-color="#ffd1e8"/>
+      <stop offset="1" stop-color="#ff4d8d"/>
+    </radialGradient>
+    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="14" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <rect x="16" y="16" width="480" height="480" rx="120" fill="url(#bg)"/>
+  <g stroke="#ffffff" stroke-linecap="round" stroke-width="34" fill="none">
+    <path d="M232 160 H392" stroke-opacity="0.5"/>
+    <path d="M232 256 H392"/>
+    <path d="M232 352 H344" stroke-opacity="0.5"/>
+  </g>
+  <circle cx="142" cy="256" r="60" fill="url(#dot)" filter="url(#glow)"/>
+</svg>
