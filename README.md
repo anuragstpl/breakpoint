@@ -27,6 +27,12 @@ it, or take the mouse back at any moment.
 It lives in a small floating bar that folds into an animated ball when idle: green while it listens, amber
 while it works, red when the microphone is muted.
 
+<p align="center">
+  <img src="docs/screenshots/bar-working.png" width="470" alt="The Breakpoint bar while it works: typing into YouTube, with the task's running cost">
+  <br>
+  <img src="docs/screenshots/bar-answer.png" width="640" alt="The Breakpoint bar showing its answer">
+</p>
+
 Breakpoint is an independent open-source project, written from scratch in Rust. It was inspired by
 [OpenSky](https://github.com/Abhishek764/opensky), the open take on OpenAI's "Skydive" computer-use demo. It
 is not affiliated with OpenAI, Anthropic or any model provider.
@@ -35,8 +41,22 @@ is not affiliated with OpenAI, Anthropic or any model provider.
 > Breakpoint controls your real mouse and keyboard. Start with harmless tasks, keep **review before
 > sensitive actions** on (the default), and remember you can stop it at any time with **Esc Esc**.
 
+## Screenshots
+
+**Pick how the idle ball looks.** Every style is green while listening, reacts to your voice, turns amber
+while working and red when muted.
+
+![Six ball styles: living globe, waveform ring, living eye, status rings, liquid drop and pixel buddy](docs/screenshots/ball-styles.png)
+
+| Any model, by key or account | Voice: cloud or fully local Whisper |
+| --- | --- |
+| ![Model settings with 14 providers](docs/screenshots/settings-model.png) | ![Voice settings with wake word and local Whisper](docs/screenshots/settings-voice.png) |
+| **Appearance** | **Instant commands and phone calls** |
+| ![Appearance settings](docs/screenshots/settings-appearance.png) | ![Commands settings](docs/screenshots/settings-commands.png) |
+
 ## Contents
 
+- [Screenshots](#screenshots)
 - [Download](#download)
 - [Quick start](#quick-start)
 - [Features](#features)
