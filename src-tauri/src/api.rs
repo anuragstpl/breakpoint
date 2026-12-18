@@ -72,10 +72,14 @@ pub fn save_config(app: AppHandle, engine: State<Shared>, mut config: Config) ->
         config.bar_y = None;
     }
     let refit = old.bar_position != config.bar_position;
+    let remote_changed = old.remote_enabled != config.remote_enabled || old.remote_port != config.remote_port;
     config::save(&config).map_err(err)?;
     *engine.cfg.write() = config.clone();
     *engine.executor.speed.lock() = config.mouse_speed.clamp(0.0, 2.0);
     engine.executor.paste.store(config.type_by_paste, Ordering::SeqCst);
+    if remote_changed {
+        crate::remote::apply(engine.inner());
+    }
     *engine.voice.sensitivity.lock() = config.mic_sensitivity;
     engine.voice.push_mode.store(config.voice_mode == "push", Ordering::SeqCst);
     if old.voice_enabled != config.voice_enabled {
@@ -354,4 +358,50 @@ pub async fn open_phone_app() -> Result<(), String> {
         .await
         .map_err(|e| e.to_string())?
         .map_err(|e| format!("Couldn't open {app}: {e}"))
+}
+
+/// The phone remote's pairing details for Settings: the QR code, the link inside it and who is connected.
+#[tauri::command]
+pub async fn remote_info(engine: State<'_, Shared>) -> R<Value> {
+    let (on, port) = {
+        let c = engine.cfg.read();
+        (c.remote_enabled, c.remote_port)
+    };
+    let connected = crate::remote::CONNECTED.load(Ordering::SeqCst);
+    if !on {
+        return Ok(json!({"enabled": false, "connected": connected}));
+    }
+    let r = tokio::task::spawn_blocking(move || -> anyhow::Result<(String, String)> {
+        let link = crate::remote::pairing_link(port)?;
+        let svg = crate::remote::qr_svg(&link)?;
+        Ok((link, svg))
+    })
+    .await
+    .map_err(err)?;
+    Ok(match r {
+        Ok((link, svg)) => json!({
+            "enabled": true, "link": link, "qr": svg, "connected": connected, "port": port,
+            "address": crate::remote::lan_ip().map(|i| i.to_string()), "name": crate::remote::computer_name(),
+        }),
+        Err(e) => json!({"enabled": true, "error": e.to_string(), "connected": connected}),
+    })
+}
+
+/// Turn the phone remote on or off.
+#[tauri::command]
+pub fn set_remote(engine: State<Shared>, enabled: bool) -> R<()> {
+    let cfg = {
+        let mut c = engine.cfg.write();
+        c.remote_enabled = enabled;
+        c.clone()
+    };
+    config::save(&cfg).map_err(err)?;
+    crate::remote::apply(engine.inner());
+    Ok(())
+}
+
+/// Forget every paired phone: a new pairing code.
+#[tauri::command]
+pub fn reset_remote() -> R<()> {
+    crate::remote::reset_token().map(|_| ()).map_err(err)
 }

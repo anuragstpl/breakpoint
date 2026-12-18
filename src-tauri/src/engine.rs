@@ -44,6 +44,8 @@ pub struct Engine {
     /// Context captured when the user summoned the bar, before it took the focus.
     pub summon: Mutex<Option<(Option<String>, Option<String>, Instant)>>,
     pub last_status: Mutex<String>,
+    /// Every event shown in the bar, for the phone remote.
+    pub events: tokio::sync::broadcast::Sender<Value>,
 }
 
 pub type Shared = Arc<Engine>;
@@ -68,6 +70,7 @@ impl Engine {
             history: Mutex::new(Vec::new()),
             summon: Mutex::new(None),
             last_status: Mutex::new(String::new()),
+            events: tokio::sync::broadcast::channel(256).0,
         })
     }
 
@@ -75,7 +78,11 @@ impl Engine {
         if kind == "status" {
             *self.last_status.lock() = data.as_str().unwrap_or("").to_string();
         }
-        let _ = self.app.emit("agent", json!({"kind": kind, "data": data}));
+        let ev = json!({"kind": kind, "data": data});
+        if self.events.receiver_count() > 0 {
+            let _ = self.events.send(ev.clone());
+        }
+        let _ = self.app.emit("agent", ev);
     }
 
     pub fn running(&self) -> bool {

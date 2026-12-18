@@ -1,0 +1,6 @@
+<resources>
+    <string name="app_name">"Breakpoint"</string>
+    <string name="main_activity_title">"Breakpoint"</string>
+    <string name="accessibility_summary">Lets Breakpoint tap, type and scroll in apps when you ask it to.</string>
+    <string name="accessibility_description">Breakpoint reads the controls on screen and taps, types and scrolls for you, only while it is doing something you asked. It never types passwords or codes, and asks before sending, paying, deleting or calling. Nothing on screen is stored; it goes only to the AI model you chose in Breakpoint\'s settings.</string>
+</resources>

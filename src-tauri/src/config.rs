@@ -50,6 +50,9 @@ pub struct Config {
     pub stt_vocabulary: String,
     /// People to call by name, one per line: `Mom = +91 98765 43210`.
     pub phone_contacts: String,
+    /// The phone app can control this computer over the home network.
+    pub remote_enabled: bool,
+    pub remote_port: u16,
     /// Spoken shortcuts, one per line: "my email = sam@acme.com".
     pub stt_mappings: String,
     pub stt_model: String,
@@ -110,6 +113,8 @@ impl Default for Config {
             stt_local_model: crate::stt_local::DEFAULT_MODEL.into(),
             stt_vocabulary: String::new(),
             phone_contacts: String::new(),
+            remote_enabled: false,
+            remote_port: crate::remote::DEFAULT_PORT,
             stt_mappings: String::new(),
             stt_model: String::new(),
             stt_base_url: String::new(),

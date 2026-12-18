@@ -29,6 +29,8 @@ export type Config = {
   stt_local_model: string;
   stt_vocabulary: string;
   phone_contacts: string;
+  remote_enabled: boolean;
+  remote_port: number;
   stt_mappings: string;
   stt_model: string;
   stt_base_url: string;
@@ -109,6 +111,9 @@ export const api = {
   barFit: (width: number, height: number) => invoke<void>("bar_fit", { width, height }),
   openSettings: () => invoke<void>("open_settings"),
   openPhoneApp: () => invoke<void>("open_phone_app"),
+  remoteInfo: () => invoke<RemoteInfo>("remote_info"),
+  setRemote: (enabled: boolean) => invoke<void>("set_remote", { enabled }),
+  resetRemote: () => invoke<void>("reset_remote"),
   hideBar: () => invoke<void>("hide_bar"),
   quit: () => invoke<void>("quit"),
   installedApps: () => invoke<string[]>("installed_apps"),
@@ -149,3 +154,14 @@ export function prettyHotkey(h: string): string {
     })
     .join(mac ? "" : "+");
 }
+
+export type RemoteInfo = {
+  enabled: boolean;
+  connected: number;
+  link?: string;
+  qr?: string;
+  port?: number;
+  address?: string;
+  name?: string;
+  error?: string;
+};

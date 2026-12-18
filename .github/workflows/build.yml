@@ -1,4 +1,5 @@
-# Builds Breakpoint for Windows, macOS (Apple silicon and Intel) and Linux on GitHub's machines.
+# Builds Breakpoint for Windows, macOS (Apple silicon and Intel) and Linux, and the phone app for Android
+# and iPhone, on GitHub's machines.
 # Run it from the Actions tab ("Run workflow"), or push a tag such as v0.1.0.
 # The installers appear under the run's "Artifacts".
 name: Build
@@ -82,10 +83,131 @@ jobs:
             src-tauri/target/${{ matrix.target }}/release/bundle/rpm/*.rpm
             src-tauri/target/${{ matrix.target }}/release/bundle/appimage/*.AppImage
 
+  # The phone app (mobile/): a universal APK and an App Bundle. Signed with the release key when the
+  # ANDROID_KEYSTORE_B64, ANDROID_KEYSTORE_PASSWORD and ANDROID_KEY_ALIAS secrets are set.
+  android:
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android,armv7-linux-androideabi,i686-linux-android,x86_64-linux-android
+
+      - uses: swatinem/rust-cache@v2
+        with:
+          workspaces: mobile/src-tauri -> target
+          key: android
+
+      - name: Use the runner's Android NDK
+        run: echo "NDK_HOME=$ANDROID_NDK_LATEST_HOME" >> "$GITHUB_ENV"
+
+      - run: npm ci
+
+      - name: Release signing key
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+        run: |
+          if [ -z "$KEYSTORE_B64" ]; then echo "No signing secrets: the release APK will be unsigned."; exit 0; fi
+          echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/release.jks"
+          {
+            echo "storeFile=$RUNNER_TEMP/release.jks"
+            echo "storePassword=$KEYSTORE_PASSWORD"
+            echo "keyAlias=$KEY_ALIAS"
+            echo "keyPassword=$KEYSTORE_PASSWORD"
+          } > src-tauri/gen/android/keystore.properties
+
+      - name: Build
+        run: npx tauri android build --apk --aab
+
+      - name: Name the files
+        run: |
+          V=$(node -p "require('./src-tauri/tauri.conf.json').version")
+          mkdir -p out
+          cp src-tauri/gen/android/app/build/outputs/apk/universal/release/*.apk "out/Breakpoint_${V}_android.apk"
+          cp src-tauri/gen/android/app/build/outputs/bundle/universalRelease/*.aab "out/Breakpoint_${V}_android.aab"
+          ls -la out
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Breakpoint-android
+          if-no-files-found: error
+          path: mobile/out/*
+
+  # The iPhone app, unsigned (there is no Apple developer account to sign it with yet): install it with a
+  # sideloading tool such as AltStore or Sideloadly, which signs it with your own Apple ID.
+  ios:
+    runs-on: macos-15
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-ios
+
+      - uses: swatinem/rust-cache@v2
+        with:
+          workspaces: mobile/src-tauri -> target
+          key: ios
+
+      - run: npm ci
+
+      - name: Generate the Xcode project
+        run: npx tauri ios init --ci
+
+      - name: Build (unsigned)
+        run: |
+          npm run build
+          PROJ=$(ls -d src-tauri/gen/apple/*.xcodeproj | head -1)
+          SCHEME="$(basename "$PROJ" .xcodeproj)_iOS"
+          xcodebuild -project "$PROJ" -scheme "$SCHEME" -configuration release -sdk iphoneos \
+            -destination 'generic/platform=iOS' -derivedDataPath build/dd ARCHS=arm64 \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build
+
+      - name: Package the .ipa
+        run: |
+          V=$(node -p "require('./src-tauri/tauri.conf.json').version")
+          APP=$(find build/dd/Build/Products -maxdepth 2 -name "*.app" | head -1)
+          mkdir -p out/Payload
+          cp -R "$APP" out/Payload/
+          (cd out && zip -qry "Breakpoint_${V}_ios_unsigned.ipa" Payload && rm -rf Payload)
+          ls -la out
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Breakpoint-ios
+          if-no-files-found: error
+          path: mobile/out/*
+
   # On a version tag, collect every installer into a GitHub release.
   release:
-    needs: build
-    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [build, android, ios]
+    if: always() && startsWith(github.ref, 'refs/tags/v') && needs.build.result == 'success' && needs.android.result == 'success'
     runs-on: ubuntu-latest
     permissions:
       contents: write

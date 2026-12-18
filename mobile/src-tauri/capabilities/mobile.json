@@ -1,0 +1,7 @@
+{
+  "identifier": "mobile",
+  "description": "Scanning the pairing QR code on phones.",
+  "windows": ["main"],
+  "permissions": ["core:default", "opener:default", "barcode-scanner:default"],
+  "platforms": ["android", "iOS"]
+}

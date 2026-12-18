@@ -15,6 +15,7 @@ mod monitor;
 mod phone;
 mod pricing;
 mod providers;
+mod remote;
 mod safety;
 mod screen;
 mod secrets;
@@ -64,6 +65,9 @@ pub fn run() {
         )
         .invoke_handler(tauri::generate_handler![
             api::open_phone_app,
+            api::remote_info,
+            api::set_remote,
+            api::reset_remote,
             api::get_state,
             api::save_config,
             api::set_key,
@@ -118,6 +122,7 @@ pub fn run() {
             apps::warm();
             stt_local::dir(); // moves models downloaded under the app's old name
             engine::start_voice(&engine);
+            remote::apply(&engine);
             if cfg.voice_enabled {
                 if let Ok(Some(model)) = engine::local_stt(&cfg) {
                     stt_local::warm(&model);

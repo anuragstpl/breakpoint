@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>NSMicrophoneUsageDescription</key>
+  <string>Breakpoint listens when you tap the microphone, so you can say what to do.</string>
+  <key>NSCameraUsageDescription</key>
+  <string>Breakpoint uses the camera to scan the pairing code shown on your computer.</string>
+  <key>NSLocalNetworkUsageDescription</key>
+  <string>Breakpoint connects to your computer on this Wi-Fi network so you can control it.</string>
+  <key>LSApplicationQueriesSchemes</key>
+  <array>
+    <string>whatsapp</string>
+    <string>shortcuts</string>
+    <string>comgooglemaps</string>
+    <string>youtube</string>
+    <string>spotify</string>
+    <string>tg</string>
+    <string>facetime</string>
+    <string>facetime-audio</string>
+  </array>
+</dict>
+</plist>

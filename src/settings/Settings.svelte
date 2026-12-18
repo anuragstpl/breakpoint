@@ -10,15 +10,16 @@
   import WhisperModels from "./parts/WhisperModels.svelte";
   import Ball from "../bar/Ball.svelte";
   import { STYLES } from "../bar/balls/palette";
-  import type { SttModel } from "../lib/ipc";
+  import type { SttModel, RemoteInfo } from "../lib/ipc";
 
-  type Tab = "model" | "voice" | "control" | "look" | "commands" | "history" | "about";
+  type Tab = "model" | "voice" | "control" | "look" | "commands" | "phone" | "history" | "about";
   const tabs: { id: Tab; label: string; icon: string }[] = [
     { id: "model", label: "Model", icon: "M12 2a4 4 0 0 1 4 4v1h1a3 3 0 0 1 3 3v1a3 3 0 0 1-2 2.8V15a5 5 0 0 1-5 5h-2a5 5 0 0 1-5-5v-1.2A3 3 0 0 1 4 11v-1a3 3 0 0 1 3-3h1V6a4 4 0 0 1 4-4zM9 12h.01M15 12h.01" },
     { id: "voice", label: "Voice", icon: "M12 2a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V5a3 3 0 0 1 3-3zM5 11a7 7 0 0 0 14 0M12 18v3" },
     { id: "control", label: "Control & safety", icon: "M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM9 12l2 2 4-4" },
     { id: "look", label: "Appearance", icon: "M12 3a9 9 0 1 0 9 9c0-1.7-1.3-2-2.5-2H16a2 2 0 0 1-2-2V6.5C14 5 13.5 3 12 3zM7.5 11.5h.01M9.5 7.5h.01M14.5 7.5h.01" },
     { id: "commands", label: "Commands", icon: "M4 17l6-6-6-6M12 19h8" },
+    { id: "phone", label: "Phone app", icon: "M8 2h8a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zM11 18h2" },
     { id: "history", label: "History", icon: "M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5M12 7v5l3 3" },
     { id: "about", label: "About", icon: "M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM12 16v-4M12 8h.01" },
   ];
@@ -34,6 +35,52 @@
   let history = $state<HistoryItem[]>([]);
   let keySources = $state<Record<string, string>>({});
   let timer: ReturnType<typeof setTimeout> | undefined;
+  let remote = $state<RemoteInfo | null>(null);
+  let remoteBusy = $state(false);
+  let remoteCopied = $state(false);
+
+  async function loadRemote() {
+    try {
+      remote = await api.remoteInfo();
+    } catch (e) {
+      remote = { enabled: !!cfg?.remote_enabled, connected: 0, error: String(e) };
+    }
+  }
+
+  async function toggleRemote(on: boolean) {
+    if (!cfg) return;
+    remoteBusy = true;
+    cfg.remote_enabled = on;
+    try {
+      await api.setRemote(on);
+    } catch (e) {
+      saveErr = String(e);
+    }
+    await loadRemote();
+    remoteBusy = false;
+  }
+
+  async function resetRemote() {
+    remoteBusy = true;
+    try {
+      await api.resetRemote();
+    } catch (e) {
+      saveErr = String(e);
+    }
+    await loadRemote();
+    remoteBusy = false;
+  }
+
+  async function copyRemote() {
+    if (!remote?.link) return;
+    await navigator.clipboard.writeText(remote.link);
+    remoteCopied = true;
+    setTimeout(() => (remoteCopied = false), 1500);
+  }
+
+  $effect(() => {
+    if (tab === "phone") loadRemote();
+  });
 
   function save() {
     clearTimeout(timer);
@@ -84,6 +131,9 @@
     });
     const u = [
       on<HistoryItem[]>("history", (h) => (history = h)),
+      on<{ kind: string; data: number }>("agent", (e) => {
+        if (e.kind === "phone" && remote) remote.connected = e.data;
+      }),
       // The bar changes its own placement (drag, minimise): keep this copy in step.
       on<Config>("config", (c) => {
         if (!cfg) return;
@@ -413,6 +463,45 @@
             <div class="try">“{t}”</div>
           {/each}
         </div>
+      {:else if tab === "phone"}
+        <header>
+          <h1>Phone app</h1>
+          <p>Control this {isMac ? "Mac" : "computer"} from the Breakpoint app on your Android phone or iPhone: say or type a request, watch each step and answer “Allow?” from the sofa.</p>
+        </header>
+        <div class="card">
+          <Row title="Let my phone control this computer" desc="Runs a small encrypted server on your home network. Only phones you pair with the code below can connect.">
+            <Toggle checked={cfg.remote_enabled} onchange={(v: boolean) => toggleRemote(v)} disabled={remoteBusy} />
+          </Row>
+        </div>
+        {#if cfg.remote_enabled}
+          <div class="card pair">
+            {#if remote?.error}
+              <p class="phone-msg">{remote.error}</p>
+            {:else if remote?.qr}
+              <div class="pair-grid">
+                <div class="qr">{@html remote.qr}</div>
+                <ol class="pair-steps">
+                  <li>Install <b>Breakpoint</b> on your phone from the <a href="https://github.com/anuragstpl/breakpoint/releases" onclick={(e) => { e.preventDefault(); openUrl("https://github.com/anuragstpl/breakpoint/releases"); }}>releases page</a>.</li>
+                  <li>Connect the phone to the same Wi-Fi as this {isMac ? "Mac" : "computer"}.</li>
+                  <li>In the app, tap <b>My computer → Pair</b> and scan this code.</li>
+                  {#if !isMac && !isLinux}<li>If Windows asks, allow Breakpoint on <b>private networks</b>.</li>{/if}
+                </ol>
+              </div>
+              <div class="pair-meta">
+                <span class="dot" class:live={remote.connected > 0}></span>
+                {remote.connected > 0 ? `${remote.connected} phone${remote.connected > 1 ? "s" : ""} connected` : "No phone connected"}
+                · {remote.name} · {remote.address}:{remote.port}
+              </div>
+              <div class="phone-actions">
+                <button class="btn sm" onclick={copyRemote}>{remoteCopied ? "Copied" : "Copy pairing link"}</button>
+                <button class="btn sm" onclick={resetRemote} disabled={remoteBusy}>Forget paired phones</button>
+              </div>
+              <p class="hint">The code works like a password: anyone who scans it can control this computer while they're on your network. “Forget paired phones” makes a new code and disconnects every phone. Traffic is encrypted and the phone checks it's talking to this computer.</p>
+            {:else}
+              <p class="hint">Preparing the pairing code…</p>
+            {/if}
+          </div>
+        {/if}
       {:else if tab === "history"}
         <header class="row-h">
           <div><h1>History</h1><p>This session only. Nothing is written to disk.</p></div>
@@ -627,6 +716,15 @@
   .phone-intro { margin: 4px 0 6px; font-size: 13px; line-height: 1.55; color: var(--text-2); }
   .phone-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 4px 0; }
   .phone-msg { font-size: 12.5px; color: var(--text-2); }
+  .pair { display: flex; flex-direction: column; gap: 12px; padding-top: 16px; padding-bottom: 14px; }
+  .pair-grid { display: flex; gap: 20px; align-items: center; flex-wrap: wrap; }
+  .qr { width: 196px; height: 196px; border-radius: 14px; overflow: hidden; background: #fff; padding: 6px; flex: none; box-shadow: 0 6px 24px rgba(0, 0, 0, 0.25); }
+  .qr :global(svg) { width: 100%; height: 100%; display: block; }
+  .pair-steps { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 8px; font-size: 13px; color: var(--text-2); flex: 1; min-width: 220px; }
+  .pair-steps a { color: var(--accent); }
+  .pair-meta { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--text-2); }
+  .pair-meta .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--text-3); }
+  .pair-meta .dot.live { background: #22c55e; box-shadow: 0 0 8px #22c55e; }
   .mappings { display: flex; flex-direction: column; gap: 8px; padding: 12px 0 8px; }
   .mappings textarea { width: 100%; resize: vertical; font-family: var(--mono); font-size: 12px; min-height: 64px; }
   .local { padding: 12px 0 6px; border-bottom: 1px solid var(--line); margin-bottom: 4px; }
