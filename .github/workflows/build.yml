@@ -187,11 +187,24 @@ jobs:
       - name: Generate the Xcode project
         run: npx tauri ios init --ci
 
+      # Xcode's "Build Rust Code" phase asks a running `tauri ios build` for its options, and that command
+      # needs a signing team. Build the Rust library here instead, put it where the Xcode project links it
+      # from, skip that phase, and let Xcode build the app without signing.
       - name: Build (unsigned)
+        env:
+          IPHONEOS_DEPLOYMENT_TARGET: "15.0"
         run: |
           npm run build
+          cargo build --manifest-path src-tauri/Cargo.toml --release --lib --target aarch64-apple-ios --features tauri/custom-protocol
           PROJ=$(ls -d src-tauri/gen/apple/*.xcodeproj | head -1)
           SCHEME="$(basename "$PROJ" .xcodeproj)_iOS"
+          grep -n "libapp\|Externals" "$PROJ/project.pbxproj" | head -20 || true
+          for cfg in release Release; do
+            mkdir -p "src-tauri/gen/apple/Externals/arm64/$cfg"
+            cp src-tauri/target/aarch64-apple-ios/release/libbreakpoint_mobile_lib.a "src-tauri/gen/apple/Externals/arm64/$cfg/libapp.a"
+          done
+          sed -i '' 's/shellScript = ".*tauri ios xcode-script.*";/shellScript = "echo Rust library built before Xcode";/' "$PROJ/project.pbxproj"
+          grep -c "Rust library built before Xcode" "$PROJ/project.pbxproj"
           xcodebuild -project "$PROJ" -scheme "$SCHEME" -configuration release -sdk iphoneos \
             -destination 'generic/platform=iOS' -derivedDataPath build/dd ARCHS=arm64 \
             CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build

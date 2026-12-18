@@ -69,21 +69,7 @@ impl Remote {
     }
 
     async fn session(&self, app: &AppHandle, p: &Pairing, gen: u64) -> anyhow::Result<()> {
-        let provider = Arc::new(crypto());
-        let cfg = rustls::ClientConfig::builder_with_provider(provider.clone())
-            .with_safe_default_protocol_versions()?
-            .dangerous()
-            .with_custom_certificate_verifier(Arc::new(Pin { fingerprint: p.fingerprint.to_lowercase(), provider }))
-            .with_no_client_auth();
-        let mut url = url::Url::parse(&format!("wss://{}:{}/", host_for_url(&p.host), p.port))?;
-        url.query_pairs_mut().append_pair("t", &p.token);
-        let connector = tokio_tungstenite::Connector::Rustls(Arc::new(cfg));
-        let (ws, _) = tokio::time::timeout(
-            Duration::from_secs(8),
-            tokio_tungstenite::connect_async_tls_with_config(url.as_str(), None, false, Some(connector)),
-        )
-        .await
-        .map_err(|_| anyhow::anyhow!("timed out"))??;
+        let ws = open(p).await?;
         let (mut sink, mut stream) = ws.split();
         let (tx, mut rx) = mpsc::unbounded_channel::<String>();
         *self.out.lock() = Some(tx);
@@ -122,6 +108,28 @@ impl Remote {
         }
         Ok(())
     }
+}
+
+type Ws = tokio_tungstenite::WebSocketStream<tokio_tungstenite::MaybeTlsStream<tokio::net::TcpStream>>;
+
+/// Open the encrypted WebSocket to the paired computer, trusting only its pinned certificate.
+pub async fn open(p: &Pairing) -> anyhow::Result<Ws> {
+    let provider = Arc::new(crypto());
+    let cfg = rustls::ClientConfig::builder_with_provider(provider.clone())
+        .with_safe_default_protocol_versions()?
+        .dangerous()
+        .with_custom_certificate_verifier(Arc::new(Pin { fingerprint: p.fingerprint.to_lowercase(), provider }))
+        .with_no_client_auth();
+    let mut url = url::Url::parse(&format!("wss://{}:{}/", host_for_url(&p.host), p.port))?;
+    url.query_pairs_mut().append_pair("t", &p.token);
+    let connector = tokio_tungstenite::Connector::Rustls(Arc::new(cfg));
+    let (ws, _) = tokio::time::timeout(
+        Duration::from_secs(8),
+        tokio_tungstenite::connect_async_tls_with_config(url.as_str(), None, false, Some(connector)),
+    )
+    .await
+    .map_err(|_| anyhow::anyhow!("timed out"))??;
+    Ok(ws)
 }
 
 fn host_for_url(h: &str) -> String {
@@ -184,5 +192,81 @@ impl ServerCertVerifier for Pin {
 
     fn supported_verify_schemes(&self) -> Vec<SignatureScheme> {
         self.provider.signature_verification_algorithms.supported_schemes()
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use tokio_tungstenite::tungstenite::handshake::server::{ErrorResponse, Request, Response};
+
+    /// A stand-in for the desktop's server: the same TLS and token check, echoing what it receives.
+    async fn server(token: &'static str) -> (u16, String) {
+        let made = rcgen::generate_simple_self_signed(vec!["breakpoint.local".into()]).unwrap();
+        let cert = made.cert.der().to_vec();
+        let fp: String = Sha256::digest(&cert).iter().map(|b| format!("{b:02x}")).collect();
+        let key = rustls::pki_types::PrivateKeyDer::Pkcs8(made.key_pair.serialize_der().into());
+        let cfg = rustls::ServerConfig::builder_with_provider(Arc::new(crypto()))
+            .with_safe_default_protocol_versions()
+            .unwrap()
+            .with_no_client_auth()
+            .with_single_cert(vec![cert.into()], key)
+            .unwrap();
+        let acceptor = tokio_rustls::TlsAcceptor::from(Arc::new(cfg));
+        let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let port = listener.local_addr().unwrap().port();
+        tokio::spawn(async move {
+            loop {
+                let (tcp, _) = listener.accept().await.unwrap();
+                let acc = acceptor.clone();
+                tokio::spawn(async move {
+                    let Ok(tls) = acc.accept(tcp).await else { return };
+                    let check = |req: &Request, resp: Response| -> Result<Response, ErrorResponse> {
+                        if req.uri().query().unwrap_or("").contains(&format!("t={token}")) {
+                            Ok(resp)
+                        } else {
+                            let mut r = ErrorResponse::new(None);
+                            *r.status_mut() = tokio_tungstenite::tungstenite::http::StatusCode::UNAUTHORIZED;
+                            Err(r)
+                        }
+                    };
+                    let Ok(mut ws) = tokio_tungstenite::accept_hdr_async(tls, check).await else { return };
+                    while let Some(Ok(m)) = ws.next().await {
+                        if m.is_text() {
+                            let _ = ws.send(m).await;
+                        }
+                    }
+                });
+            }
+        });
+        (port, fp)
+    }
+
+    fn pairing(port: u16, token: &str, fingerprint: &str) -> Pairing {
+        Pairing { host: "127.0.0.1".into(), port, token: token.into(), fingerprint: fingerprint.into(), name: "Test PC".into() }
+    }
+
+    #[tokio::test]
+    async fn connects_to_the_paired_computer() {
+        let (port, fp) = server("secret").await;
+        let mut ws = open(&pairing(port, "secret", &fp)).await.expect("connects");
+        ws.send(Message::text(r#"{"type":"submit","text":"hi"}"#)).await.unwrap();
+        let back = ws.next().await.unwrap().unwrap();
+        assert_eq!(back.to_text().unwrap(), r#"{"type":"submit","text":"hi"}"#);
+    }
+
+    #[tokio::test]
+    async fn refuses_another_certificate() {
+        let (port, _) = server("secret").await;
+        let wrong = "0".repeat(64);
+        let e = open(&pairing(port, "secret", &wrong)).await.unwrap_err().to_string();
+        assert!(e.contains("doesn't match"), "{e}");
+    }
+
+    #[tokio::test]
+    async fn needs_the_token() {
+        let (port, fp) = server("secret").await;
+        let e = open(&pairing(port, "guess", &fp)).await.unwrap_err().to_string();
+        assert!(e.contains("401"), "{e}");
     }
 }
