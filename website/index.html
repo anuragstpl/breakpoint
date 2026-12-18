@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Breakpoint: control your computer by voice or text, with any AI model</title>
 <meta name="description" content="Breakpoint is a free, open-source assistant for Windows, macOS and Linux. Say or type a task, and it clicks, types and scrolls through your apps until it's done, with Claude, GPT, Gemini or a local model.">
-<meta name="theme-color" content="#17123b">
+<meta name="theme-color" content="#f6f5ff">
 <link rel="icon" href="/logo.svg" type="image/svg+xml">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Breakpoint: tell your computer what to do, and watch it happen">
@@ -25,19 +25,25 @@
 @font-face { font-family: "JetBrains Mono"; src: url("/jetbrains-mono.woff2") format("woff2"); font-weight: 400; font-display: swap; }
 
 :root {
+  /* A light page, with Breakpoint's own dark bar as the one dark object on it. */
+  --paper: #f6f5ff;
+  --white: #ffffff;
+  --tint: #eeebff;
+  --ink: #19153d;
+  --ink-2: #4b4679;
+  --ink-3: #6f6a99;
+  --rule: rgba(25, 21, 61, 0.12);
   --night: #17123b;
-  --night-2: #1f1950;
-  --glass: rgba(16, 14, 34, 0.9);
+  --glass: rgba(16, 14, 34, 0.94);
   --moon: #f2efff;
   --haze: #b3acdd;
   --dim: #8a83b8;
-  --line: rgba(242, 239, 255, 0.13);
-  --violet: #7c5cff;
-  --pink: #ec4899;
+  --violet: #6d4cff;
+  --pink: #e23f8d;
   --listen: #34d27b;
   --work: #f5a524;
   --review: #facc15;
-  --grad: linear-gradient(120deg, var(--violet), var(--pink));
+  --grad: linear-gradient(120deg, #7c5cff, #ec4899);
   --display: "Bricolage", "Segoe UI", system-ui, sans-serif;
   --text: "Instrument Sans", "Segoe UI", system-ui, sans-serif;
   --mono: "JetBrains Mono", "Cascadia Code", Consolas, monospace;
@@ -47,16 +53,16 @@
 html { scroll-behavior: smooth; }
 body {
   margin: 0;
-  background: var(--night);
-  color: var(--moon);
+  background: var(--paper);
+  color: var(--ink);
   font-family: var(--text);
   font-size: 1.125rem;
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
 }
 a { color: inherit; }
-img, video { display: block; max-width: 100%; }
-:focus-visible { outline: 3px solid var(--review); outline-offset: 3px; border-radius: 6px; }
+img { display: block; max-width: 100%; }
+:focus-visible { outline: 3px solid var(--violet); outline-offset: 3px; border-radius: 6px; }
 .wrap { width: var(--wrap); margin-inline: auto; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
@@ -66,10 +72,10 @@ img, video { display: block; max-width: 100%; }
 .brand { display: flex; align-items: center; gap: 11px; text-decoration: none; font-family: var(--display); font-weight: 750; font-size: 1.3rem; letter-spacing: -0.01em; }
 .brand img { width: 32px; height: 32px; }
 .top nav { margin-left: auto; display: flex; gap: 26px; font-size: 0.98rem; }
-.top nav a { text-decoration: none; color: var(--haze); }
-.top nav a:hover { color: var(--moon); }
-.gh { white-space: nowrap; display: inline-flex; align-items: center; gap: 8px; padding: 8px 15px; border: 1px solid var(--line); border-radius: 999px; text-decoration: none; font-size: 0.95rem; font-weight: 600; }
-.gh:hover { border-color: var(--haze); }
+.top nav a { text-decoration: none; color: var(--ink-2); }
+.top nav a:hover { color: var(--ink); }
+.gh { white-space: nowrap; display: inline-flex; align-items: center; gap: 8px; padding: 8px 15px; border: 1px solid var(--rule); border-radius: 999px; background: var(--white); text-decoration: none; font-size: 0.95rem; font-weight: 600; }
+.gh:hover { border-color: var(--ink-3); }
 .gh svg { width: 17px; height: 17px; fill: currentColor; }
 
 /* ---------- hero ---------- */
@@ -78,10 +84,10 @@ img, video { display: block; max-width: 100%; }
   overflow: hidden;
   padding: 150px 0 110px;
   background:
-    radial-gradient(55% 60% at 12% 18%, rgba(93, 76, 255, 0.5), transparent 62%),
-    radial-gradient(45% 55% at 92% 78%, rgba(236, 72, 153, 0.3), transparent 62%),
-    radial-gradient(40% 45% at 75% 8%, rgba(56, 189, 248, 0.22), transparent 60%),
-    var(--night);
+    radial-gradient(50% 55% at 8% 12%, rgba(124, 92, 255, 0.2), transparent 65%),
+    radial-gradient(42% 50% at 95% 70%, rgba(236, 72, 153, 0.14), transparent 65%),
+    radial-gradient(38% 42% at 72% 4%, rgba(56, 189, 248, 0.16), transparent 62%),
+    var(--paper);
 }
 .hero h1 {
   margin: 0;
@@ -93,16 +99,16 @@ img, video { display: block; max-width: 100%; }
   line-height: 0.95;
   letter-spacing: -0.016em;
 }
-.lede { margin: 30px 0 0; max-width: 58ch; color: var(--haze); font-size: clamp(1.1rem, 1.6vw, 1.28rem); }
+.lede { margin: 30px 0 0; max-width: 58ch; color: var(--ink-2); font-size: clamp(1.1rem, 1.6vw, 1.28rem); }
 .ctas { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 34px; }
 .btn { display: inline-flex; align-items: center; gap: 10px; height: 54px; padding: 0 26px; border-radius: 14px; font-weight: 650; font-size: 1.05rem; text-decoration: none; }
-.btn.primary { background: var(--grad); color: #fff; box-shadow: 0 14px 36px rgba(124, 92, 255, 0.4); }
-.btn.primary:hover { filter: brightness(1.08); }
-.btn.quiet { border: 1px solid var(--line); background: rgba(255, 255, 255, 0.04); }
-.btn.quiet:hover { border-color: var(--haze); }
+.btn.primary { background: var(--grad); color: #fff; box-shadow: 0 14px 34px rgba(109, 76, 255, 0.3); }
+.btn.primary:hover { filter: brightness(1.06); }
+.btn.quiet { border: 1px solid var(--rule); background: var(--white); }
+.btn.quiet:hover { border-color: var(--ink-3); }
 .btn svg { width: 20px; height: 20px; fill: currentColor; }
 
-/* The bar: Breakpoint's own pill, at poster size. */
+/* The bar: Breakpoint's own dark pill, at poster size, on the light page. */
 .stage { margin-top: 74px; max-width: 980px; }
 .bar {
   position: relative;
@@ -114,7 +120,8 @@ img, video { display: block; max-width: 100%; }
   border-radius: 999px;
   background: var(--glass);
   border: 1px solid rgba(255, 255, 255, 0.14);
-  box-shadow: 0 30px 80px rgba(5, 3, 20, 0.55);
+  color: var(--moon);
+  box-shadow: 0 30px 70px rgba(25, 21, 61, 0.28), 0 4px 14px rgba(25, 21, 61, 0.16);
 }
 .bar::before {
   content: "";
@@ -132,10 +139,10 @@ img, video { display: block; max-width: 100%; }
 .stage[data-state="working"] .bar::before, .stage[data-state="review"] .bar::before { opacity: 1; }
 .say { flex: 1; min-width: 0; font-size: clamp(1.05rem, 2.1vw, 1.55rem); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .say .hint { color: var(--dim); font-weight: 500; }
-.caret { display: inline-block; width: 2px; height: 1.1em; margin-left: 2px; vertical-align: -0.15em; background: var(--violet); animation: blink 1s steps(2) infinite; }
-.chip { flex: none; padding: 8px 15px; border-radius: 999px; background: rgba(255, 255, 255, 0.07); color: var(--haze); font-size: 0.95rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.caret { display: inline-block; width: 2px; height: 1.1em; margin-left: 2px; vertical-align: -0.15em; background: #8f75ff; animation: blink 1s steps(2) infinite; }
+.chip { flex: none; padding: 8px 15px; border-radius: 999px; background: rgba(255, 255, 255, 0.08); color: var(--haze); font-size: 0.95rem; font-weight: 600; font-variant-numeric: tabular-nums; }
 .stage[data-state="review"] .chip { color: #1d1400; background: var(--review); }
-.stage[data-state="done"] .chip { color: var(--listen); background: rgba(52, 210, 123, 0.12); }
+.stage[data-state="done"] .chip { color: var(--listen); background: rgba(52, 210, 123, 0.14); }
 
 .orb { --c: var(--listen); --c2: #15803d; position: relative; flex: none; width: 52px; height: 52px; display: grid; place-items: center; }
 .orb::before { content: ""; position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(circle, color-mix(in srgb, var(--c) 45%, transparent), transparent 70%); animation: breathe 2.6s ease-in-out infinite; }
@@ -145,7 +152,6 @@ img, video { display: block; max-width: 100%; }
 .orb.review { --c: var(--review); --c2: #a16207; }
 .orb.working .ring, .orb.review .ring { opacity: 1; border-top-color: var(--work); border-right-color: var(--c2); animation: spin 0.9s linear infinite; }
 .orb.review .ring { animation-duration: 2s; }
-.orb.small { width: 30px; height: 30px; }
 
 .feed {
   list-style: none;
@@ -153,8 +159,9 @@ img, video { display: block; max-width: 100%; }
   padding: 18px 26px;
   min-height: 214px;
   border-radius: 22px;
-  background: rgba(16, 14, 34, 0.72);
+  background: var(--glass);
   border: 1px solid rgba(255, 255, 255, 0.09);
+  box-shadow: 0 24px 60px rgba(25, 21, 61, 0.2);
   font-family: var(--mono);
   font-size: clamp(0.78rem, 1.2vw, 0.95rem);
   color: var(--haze);
@@ -163,8 +170,8 @@ img, video { display: block; max-width: 100%; }
 .feed li { display: flex; gap: 14px; padding: 4px 0; animation: line-in 0.3s cubic-bezier(0.2, 0.8, 0.2, 1); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .feed li b { flex: none; width: 1em; text-align: center; color: var(--dim); }
 .feed li.say-line { font-family: var(--text); font-weight: 650; color: var(--moon); font-size: 1.08em; }
-.feed li.say-line b { color: var(--violet); }
-.feed li.think b { color: var(--pink); }
+.feed li.say-line b { color: #8f75ff; }
+.feed li.think b { color: #f472b6; }
 .feed li.think { font-family: var(--text); color: var(--moon); }
 .feed li.answer { font-family: var(--text); color: var(--moon); font-weight: 600; }
 .feed li.answer b { color: var(--listen); }
@@ -174,80 +181,88 @@ img, video { display: block; max-width: 100%; }
 
 /* ---------- sections ---------- */
 section { padding: 120px 0; }
-h2 { margin: 0 0 18px; font-family: var(--display); font-weight: 760; font-stretch: 92%; font-size: clamp(2.2rem, 4.6vw, 3.8rem); line-height: 1; letter-spacing: -0.03em; max-width: 18ch; }
-.intro { margin: 0 0 56px; max-width: 60ch; color: var(--haze); }
+h2 { margin: 0 0 18px; font-family: var(--display); font-weight: 760; font-stretch: 92%; font-size: clamp(2.2rem, 4.6vw, 3.8rem); line-height: 1; letter-spacing: -0.025em; max-width: 18ch; }
+.intro { margin: 0 0 56px; max-width: 60ch; color: var(--ink-2); }
 
-/* demo */
+/* demo: a YouTube player that loads only when asked */
 .demo { padding-top: 40px; }
-.screen { border-radius: 20px; overflow: hidden; border: 1px solid var(--line); box-shadow: 0 40px 100px rgba(4, 2, 18, 0.6); background: #000; }
-.screen video { width: 100%; aspect-ratio: 16 / 9; }
-.note { margin-top: 14px; color: var(--dim); font-size: 0.95rem; }
+.screen { position: relative; aspect-ratio: 16 / 9; border-radius: 20px; overflow: hidden; background: var(--night); box-shadow: 0 40px 90px rgba(25, 21, 61, 0.28), 0 4px 16px rgba(25, 21, 61, 0.12); }
+.screen iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.play { position: absolute; inset: 0; width: 100%; padding: 0; border: 0; background: none; cursor: pointer; }
+.play img { width: 100%; height: 100%; object-fit: cover; }
+.play span { position: absolute; left: 50%; top: 50%; width: 96px; height: 96px; margin: -48px 0 0 -48px; border-radius: 50%; background: var(--grad); box-shadow: 0 18px 40px rgba(109, 76, 255, 0.45); display: grid; place-items: center; transition: transform 0.2s; }
+.play span svg { width: 34px; height: 34px; fill: #fff; margin-left: 5px; }
+.play:hover span { transform: scale(1.06); }
+.note { margin-top: 14px; color: var(--ink-3); font-size: 0.95rem; }
+.note a { color: var(--ink-2); }
 
 /* how a task runs: the orb's own states, in order */
-.how { background: linear-gradient(180deg, var(--night), var(--night-2) 60%, var(--night)); }
+.how { background: var(--white); }
 .steps { list-style: none; margin: 0; padding: 0; position: relative; }
-.steps::before { content: ""; position: absolute; left: 25px; top: 30px; bottom: 60px; width: 2px; background: linear-gradient(180deg, var(--listen), var(--work) 38%, var(--review) 66%, var(--listen)); opacity: 0.55; }
+.steps::before { content: ""; position: absolute; left: 25px; top: 30px; bottom: 60px; width: 2px; background: linear-gradient(180deg, var(--listen), var(--work) 38%, var(--review) 66%, var(--listen)); opacity: 0.6; }
 .step { position: relative; display: grid; grid-template-columns: 52px 220px minmax(0, 1fr); gap: 0 32px; padding: 0 0 64px; }
 .step:last-child { padding-bottom: 0; }
-.step .orb { margin-top: 2px; background: var(--night-2); border-radius: 50%; }
-.state { margin-top: 12px; font-weight: 650; color: var(--haze); font-size: 1rem; }
+.step .orb { margin-top: 2px; background: var(--night); border-radius: 50%; }
+.state { margin-top: 12px; font-weight: 650; color: var(--ink-3); font-size: 1rem; }
 .step h3 { margin: 6px 0 10px; font-family: var(--display); font-weight: 720; font-size: clamp(1.45rem, 2.3vw, 1.9rem); letter-spacing: -0.015em; line-height: 1.15; }
-.step p { margin: 0; max-width: 60ch; color: var(--haze); }
-.done-mark { width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; background: rgba(52, 210, 123, 0.14); border: 2px solid var(--listen); color: var(--listen); font-size: 1.5rem; font-weight: 800; }
+.step p { margin: 0; max-width: 60ch; color: var(--ink-2); }
+.done-mark { width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; background: #e8f9ef; border: 2px solid #22b366; color: #15803d; font-size: 1.5rem; font-weight: 800; }
 
 /* models */
-.models .cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; border-top: 1px solid var(--line); }
+.models .cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1px solid var(--rule); }
 .models .col { padding: 34px 32px 10px 0; }
-.models .col + .col { padding-left: 32px; border-left: 1px solid var(--line); }
+.models .col + .col { padding-left: 32px; border-left: 1px solid var(--rule); }
 .models h3 { margin: 0 0 12px; font-family: var(--display); font-size: 1.45rem; font-weight: 720; letter-spacing: -0.01em; }
-.models p { margin: 0; color: var(--haze); }
-.names { margin: 14px 0 0; font-family: var(--display); font-weight: 650; font-size: 1.22rem; line-height: 1.45; color: var(--moon); }
-.pick { margin-top: 46px; padding: 18px 22px; border-radius: 14px; background: rgba(124, 92, 255, 0.12); border: 1px solid rgba(124, 92, 255, 0.35); color: var(--moon); max-width: 70ch; }
+.models p { margin: 0; color: var(--ink-2); }
+.names { margin: 14px 0 0; font-family: var(--display); font-weight: 650; font-size: 1.22rem; line-height: 1.45; color: var(--ink) !important; }
+.pick { margin-top: 46px; padding: 18px 22px; border-radius: 14px; background: var(--tint); border: 1px solid #d7cffe; max-width: 70ch; }
 
-/* balls */
+/* balls: shown on a dark strip, the way they sit on a desktop */
 .balls { padding-top: 60px; }
-.ball-row { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; margin-top: 30px; }
+.tray { margin-top: 30px; padding: 34px 24px 28px; border-radius: 24px; background: radial-gradient(70% 120% at 20% 0%, #2a2170, var(--night) 70%); }
+.ball-row { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; }
 .ball-row figure { margin: 0; text-align: center; }
 .ball-row img { width: 120px; height: 120px; margin: 0 auto; }
 .ball-row figcaption { margin-top: 4px; color: var(--haze); font-size: 0.98rem; }
-.legend { display: flex; flex-wrap: wrap; gap: 22px; margin-top: 34px; color: var(--haze); font-size: 1rem; }
+.legend { display: flex; flex-wrap: wrap; gap: 22px; margin-top: 24px; color: var(--ink-2); font-size: 1rem; }
 .legend span { display: inline-flex; align-items: center; gap: 9px; }
 .legend i { width: 12px; height: 12px; border-radius: 50%; }
 
 /* privacy */
+.privacy { background: var(--white); }
 .privacy .grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 64px; align-items: start; }
 .privacy h2 { max-width: 14ch; }
 .facts { list-style: none; margin: 0; padding: 0; }
-.facts li { padding: 20px 0; border-top: 1px solid var(--line); color: var(--haze); }
-.facts li:last-child { border-bottom: 1px solid var(--line); }
-.facts strong { display: block; color: var(--moon); font-weight: 650; margin-bottom: 4px; }
+.facts li { padding: 20px 0; border-top: 1px solid var(--rule); color: var(--ink-2); }
+.facts li:last-child { border-bottom: 1px solid var(--rule); }
+.facts strong { display: block; color: var(--ink); font-weight: 650; margin-bottom: 4px; }
 
 /* start */
 .start .grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 56px; align-items: start; }
-.code { position: relative; border-radius: 18px; background: #0f0c27; border: 1px solid var(--line); }
+.code { position: relative; border-radius: 18px; background: var(--night); }
 .code pre { margin: 0; padding: 58px 28px 26px; overflow-x: auto; font-family: var(--mono); font-size: 0.98rem; line-height: 1.8; color: var(--moon); }
 .code pre span { color: var(--dim); user-select: none; }
-.copy { position: absolute; top: 14px; right: 14px; padding: 7px 13px; border-radius: 9px; border: 1px solid var(--line); background: rgba(255, 255, 255, 0.05); color: var(--haze); font: 600 0.88rem var(--text); cursor: pointer; }
+.copy { position: absolute; top: 14px; right: 14px; padding: 7px 13px; border-radius: 9px; border: 1px solid rgba(255, 255, 255, 0.16); background: rgba(255, 255, 255, 0.06); color: var(--haze); font: 600 0.88rem var(--text); cursor: pointer; }
 .copy:hover { color: var(--moon); border-color: var(--haze); }
 .after { list-style: none; counter-reset: s; margin: 0; padding: 0; }
-.after li { counter-increment: s; display: grid; grid-template-columns: 38px 1fr; gap: 14px; padding: 0 0 22px; color: var(--haze); }
-.after li::before { content: counter(s); width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; background: rgba(255, 255, 255, 0.07); color: var(--moon); font-weight: 700; font-size: 0.95rem; }
-.after strong { color: var(--moon); }
-.after kbd { font: 600 0.9rem var(--text); padding: 2px 8px; border-radius: 6px; border: 1px solid var(--line); border-bottom-width: 2px; background: rgba(255, 255, 255, 0.05); color: var(--moon); white-space: nowrap; }
-.reqs { margin-top: 18px; color: var(--dim); font-size: 0.98rem; }
-.reqs a { color: var(--haze); }
+.after li { counter-increment: s; display: grid; grid-template-columns: 38px 1fr; gap: 14px; padding: 0 0 22px; color: var(--ink-2); }
+.after li::before { content: counter(s); width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; background: var(--tint); color: var(--violet); font-weight: 700; font-size: 0.95rem; }
+.after strong { color: var(--ink); }
+.after kbd { font: 600 0.9rem var(--text); padding: 2px 8px; border-radius: 6px; border: 1px solid var(--rule); border-bottom-width: 2px; background: var(--white); color: var(--ink); white-space: nowrap; }
+.reqs { margin-top: 18px; color: var(--ink-3); font-size: 0.98rem; }
+.reqs a, .intro a { color: var(--ink-2); }
 
 /* end */
-.end { padding: 130px 0 70px; text-align: center; background: radial-gradient(50% 60% at 50% 30%, rgba(124, 92, 255, 0.3), transparent 70%), var(--night); }
-.end img.logo { width: 92px; height: 92px; margin: 0 auto 22px; filter: drop-shadow(0 16px 40px rgba(124, 92, 255, 0.5)); }
+.end { padding: 130px 0 70px; text-align: center; background: radial-gradient(50% 60% at 50% 30%, rgba(124, 92, 255, 0.16), transparent 70%), var(--paper); }
+.end img.logo { width: 92px; height: 92px; margin: 0 auto 22px; filter: drop-shadow(0 16px 34px rgba(109, 76, 255, 0.4)); }
 .end h2 { margin: 0 auto 14px; max-width: none; }
-.end p { margin: 0 auto 32px; color: var(--haze); max-width: 50ch; }
+.end p { margin: 0 auto 32px; color: var(--ink-2); max-width: 50ch; }
 .end .ctas { justify-content: center; }
-footer { padding: 34px 0 46px; border-top: 1px solid var(--line); color: var(--dim); font-size: 0.95rem; }
+footer { padding: 34px 0 46px; border-top: 1px solid var(--rule); color: var(--ink-3); font-size: 0.95rem; }
 footer .wrap { display: flex; flex-wrap: wrap; gap: 12px 28px; justify-content: space-between; }
 footer nav { display: flex; gap: 22px; }
-footer a { color: var(--haze); text-decoration: none; }
-footer a:hover { color: var(--moon); }
+footer a { color: var(--ink-2); text-decoration: none; }
+footer a:hover { color: var(--ink); }
 
 @keyframes blink { 50% { opacity: 0; } }
 @keyframes breathe { 0%, 100% { opacity: 0.55; } 50% { opacity: 1; } }
@@ -257,11 +272,11 @@ footer a:hover { color: var(--moon); }
 @media (max-width: 900px) {
   .top nav { display: none; }
   .gh { margin-left: auto; }
-  .step { grid-template-columns: 52px 1fr; }
+  .step { grid-template-columns: 52px minmax(0, 1fr); }
   .step .state { grid-column: 2; margin-top: 0; }
   .step .body { grid-column: 2; }
-  .models .cols { grid-template-columns: 1fr; }
-  .models .col, .models .col + .col { padding: 28px 0; border-left: 0; border-bottom: 1px solid var(--line); }
+  .models .cols { grid-template-columns: minmax(0, 1fr); }
+  .models .col, .models .col + .col { padding: 28px 0; border-left: 0; border-bottom: 1px solid var(--rule); }
   .ball-row { grid-template-columns: repeat(3, 1fr); row-gap: 26px; }
   .privacy .grid, .start .grid { grid-template-columns: minmax(0, 1fr); gap: 36px; }
 }
@@ -274,6 +289,7 @@ footer a:hover { color: var(--moon); }
   .feed { padding: 14px 16px; min-height: 190px; }
   .ball-row img { width: 96px; height: 96px; }
   .btn { width: 100%; justify-content: center; }
+  .play span { width: 72px; height: 72px; margin: -36px 0 0 -36px; }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
@@ -328,12 +344,13 @@ footer a:hover { color: var(--moon); }
   <div class="wrap">
     <h2>See it run a task from start to finish</h2>
     <p class="intro">A calculator sum, a sorted folder, and an email reply that waits for your OK before it sends. Turn the sound on for the narration.</p>
-    <div class="screen">
-      <video controls playsinline preload="metadata" poster="/demo-poster.jpg">
-        <source src="/breakpoint-demo.mp4" type="video/mp4">
-      </video>
+    <div class="screen" id="screen">
+      <button class="play" id="play" type="button" aria-label="Play the Breakpoint demo video from YouTube">
+        <img src="/demo-poster.jpg" alt="" width="1920" height="1080" loading="lazy">
+        <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg></span>
+      </button>
     </div>
-    <p class="note">An animated walkthrough of Breakpoint's interface, with narration and captions. 60 seconds.</p>
+    <p class="note">An animated walkthrough of Breakpoint's interface, with narration and captions. 60 seconds. <a href="https://youtu.be/6SXGwlTJWAM">Watch it on YouTube</a></p>
   </div>
 </section>
 
@@ -407,18 +424,20 @@ footer a:hover { color: var(--moon); }
   <div class="wrap">
     <h2>When it's idle, it folds into a ball</h2>
     <p class="intro">The bar tucks itself away until you need it. Pick one of six styles in Settings.</p>
-    <div class="ball-row">
-      <figure><img src="/ball-globe.png" alt="" width="120" height="120"><figcaption>Living globe</figcaption></figure>
-      <figure><img src="/ball-wave.png" alt="" width="120" height="120"><figcaption>Waveform ring</figcaption></figure>
-      <figure><img src="/ball-eye.png" alt="" width="120" height="120"><figcaption>Living eye</figcaption></figure>
-      <figure><img src="/ball-rings.png" alt="" width="120" height="120"><figcaption>Status rings</figcaption></figure>
-      <figure><img src="/ball-liquid.png" alt="" width="120" height="120"><figcaption>Liquid drop</figcaption></figure>
-      <figure><img src="/ball-pixel.png" alt="" width="120" height="120"><figcaption>Pixel buddy</figcaption></figure>
+    <div class="tray">
+      <div class="ball-row">
+        <figure><img src="/ball-globe.png" alt="" width="120" height="120"><figcaption>Living globe</figcaption></figure>
+        <figure><img src="/ball-wave.png" alt="" width="120" height="120"><figcaption>Waveform ring</figcaption></figure>
+        <figure><img src="/ball-eye.png" alt="" width="120" height="120"><figcaption>Living eye</figcaption></figure>
+        <figure><img src="/ball-rings.png" alt="" width="120" height="120"><figcaption>Status rings</figcaption></figure>
+        <figure><img src="/ball-liquid.png" alt="" width="120" height="120"><figcaption>Liquid drop</figcaption></figure>
+        <figure><img src="/ball-pixel.png" alt="" width="120" height="120"><figcaption>Pixel buddy</figcaption></figure>
+      </div>
     </div>
     <div class="legend">
-      <span><i style="background:var(--listen)"></i>Listening</span>
+      <span><i style="background:#22b366"></i>Listening</span>
       <span><i style="background:var(--work)"></i>Working</span>
-      <span><i style="background:var(--review)"></i>Waiting for your OK</span>
+      <span><i style="background:#eab308"></i>Waiting for your OK</span>
       <span><i style="background:#ef4444"></i>Microphone muted</span>
     </div>
   </div>
@@ -482,6 +501,7 @@ footer a:hover { color: var(--moon); }
     <span>Breakpoint is an independent open-source project. It isn't affiliated with OpenAI, Anthropic or any model provider.</span>
     <nav aria-label="Project">
       <a href="https://github.com/anuragstpl/breakpoint">GitHub</a>
+      <a href="https://youtu.be/6SXGwlTJWAM">YouTube demo</a>
       <a href="https://github.com/anuragstpl/breakpoint/blob/main/LICENSE">MIT licence</a>
       <a href="https://github.com/anuragstpl/breakpoint/blob/main/SECURITY.md">Security</a>
     </nav>
@@ -490,6 +510,16 @@ footer a:hover { color: var(--moon); }
 
 <script>
 (() => {
+  // The demo video: load YouTube's player only when someone asks to watch.
+  document.getElementById("play").addEventListener("click", () => {
+    const f = document.createElement("iframe");
+    f.src = "https://www.youtube-nocookie.com/embed/6SXGwlTJWAM?autoplay=1&rel=0&modestbranding=1";
+    f.title = "Breakpoint demo";
+    f.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
+    f.allowFullscreen = true;
+    document.getElementById("screen").replaceChildren(f);
+  });
+
   const stage = document.getElementById("stage");
   const orb = document.getElementById("orb");
   const say = document.getElementById("say");
@@ -534,44 +564,42 @@ footer a:hover { color: var(--moon); }
     t.steps.slice(0, 3).forEach((s) => line("", "•", s));
     line("answer", "✓", t.answer, t.cost);
     set("done", t.cost);
-    return;
-  }
-
-  async function run() {
-    for (;;) {
-      for (const t of TASKS) {
-        feed.replaceChildren();
-        hint();
-        set("listening", "Listening…");
-        await wait(1300);
-        say.textContent = "";
-        const caret = document.createElement("i");
-        caret.className = "caret";
-        const txt = document.createElement("span");
-        say.append(txt, caret);
-        for (let i = 1; i <= t.ask.length; i++) { txt.textContent = t.ask.slice(0, i); await wait(38); }
-        await wait(500);
-        caret.remove();
-        line("say-line", "›", t.ask);
-        set("working", "Thinking…");
-        await wait(700);
-        if (t.think) { line("think", "✦", t.think); await wait(500); }
-        let n = 1;
-        for (const s of t.steps) { set("working", "Step " + n++); line("", "•", s); await wait(520); }
-        if (t.review) {
-          set("review", "Waiting for your OK");
-          line("ask", "!", t.review);
-          await wait(1900);
-          set("working", "Allowed");
+  } else {
+    (async () => {
+      for (;;) {
+        for (const t of TASKS) {
+          feed.replaceChildren();
+          hint();
+          set("listening", "Listening…");
+          await wait(1300);
+          say.textContent = "";
+          const caret = document.createElement("i");
+          caret.className = "caret";
+          const txt = document.createElement("span");
+          say.append(txt, caret);
+          for (let i = 1; i <= t.ask.length; i++) { txt.textContent = t.ask.slice(0, i); await wait(38); }
+          await wait(500);
+          caret.remove();
+          line("say-line", "›", t.ask);
+          set("working", "Thinking…");
           await wait(700);
+          if (t.think) { line("think", "✦", t.think); await wait(500); }
+          let n = 1;
+          for (const s of t.steps) { set("working", "Step " + n++); line("", "•", s); await wait(520); }
+          if (t.review) {
+            set("review", "Waiting for your OK");
+            line("ask", "!", t.review);
+            await wait(1900);
+            set("working", "Allowed");
+            await wait(700);
+          }
+          line("answer", "✓", t.answer, t.cost);
+          set("done", t.cost);
+          await wait(3200);
         }
-        line("answer", "✓", t.answer, t.cost);
-        set("done", t.cost);
-        await wait(3200);
       }
-    }
+    })();
   }
-  run();
 
   document.getElementById("copy").addEventListener("click", async (e) => {
     const text = document.getElementById("cmds").innerText.replace(/^\$ /gm, "");
