@@ -242,6 +242,15 @@ fn launch(what: &str) -> anyhow::Result<()> {
     }
     #[cfg(not(any(windows, target_os = "macos")))]
     {
+        // An installed app's .desktop entry: start it (xdg-open would open the file in an editor).
+        if what.ends_with(".desktop") {
+            if std::process::Command::new("gio").args(["launch", what]).spawn().is_ok() {
+                return Ok(());
+            }
+            let id = Path::new(what).file_stem().and_then(|s| s.to_str()).unwrap_or(what);
+            std::process::Command::new("gtk-launch").arg(id).spawn()?;
+            return Ok(());
+        }
         std::process::Command::new("xdg-open").arg(what).spawn()?;
         Ok(())
     }
@@ -314,10 +323,59 @@ fn scan() -> Vec<App> {
         }
         apps.push(App { name: "Finder".into(), target: "/System/Library/CoreServices/Finder.app".into() });
     }
+    #[cfg(not(any(windows, target_os = "macos")))]
+    {
+        let mut roots = vec![
+            PathBuf::from("/usr/share/applications"),
+            PathBuf::from("/usr/local/share/applications"),
+            PathBuf::from("/var/lib/flatpak/exports/share/applications"),
+            PathBuf::from("/var/lib/snapd/desktop/applications"),
+        ];
+        if let Some(d) = dirs::data_dir() {
+            roots.insert(0, d.join("applications"));
+            roots.push(d.join("flatpak/exports/share/applications"));
+        }
+        for root in roots {
+            walk(&root, 0, &mut |path| {
+                if path.extension().and_then(|e| e.to_str()) != Some("desktop") {
+                    return;
+                }
+                if let Some(name) = desktop_name(path) {
+                    apps.push(App { name, target: path.to_string_lossy().to_string() });
+                }
+            });
+        }
+    }
     // One entry per name, the first found (Start apps first on Windows: they include Store apps).
     let mut seen = std::collections::HashSet::new();
     apps.retain(|a| seen.insert(norm(&a.name)));
     apps
+}
+
+/// The display name of a Linux .desktop entry, or None for hidden entries.
+#[cfg(not(any(windows, target_os = "macos")))]
+fn desktop_name(path: &Path) -> Option<String> {
+    let text = std::fs::read_to_string(path).ok()?;
+    let (mut in_entry, mut name) = (false, None);
+    for line in text.lines() {
+        let line = line.trim();
+        if line.starts_with('[') {
+            if in_entry {
+                break;
+            }
+            in_entry = line == "[Desktop Entry]";
+            continue;
+        }
+        if !in_entry {
+            continue;
+        }
+        if let Some(v) = line.strip_prefix("Name=") {
+            name.get_or_insert_with(|| v.trim().to_string());
+        } else if matches!(line, "NoDisplay=true" | "Hidden=true" | "Type=Link" | "Type=Directory") {
+            return None;
+        }
+    }
+    name.filter(|n| !n.is_empty())
 }
 
 #[allow(dead_code)]

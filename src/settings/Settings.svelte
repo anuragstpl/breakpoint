@@ -102,7 +102,8 @@
     };
   });
 
-  const phoneApp = $derived(isMac ? "FaceTime" : "Phone Link");
+  const isLinux = $derived(st?.platform === "linux");
+  const phoneApp = $derived(isMac ? "FaceTime" : isLinux ? "your calling app" : "Phone Link");
   let phoneMsg = $state("");
   const contactCount = $derived(
     (cfg?.phone_contacts ?? "").split("\n").filter((l) => /[=:,]/.test(l) && (l.match(/\d/g)?.length ?? 0) >= 3).length,
@@ -290,7 +291,7 @@
           <Row title="Use my selected text" desc="When you press the shortcut, any text you had selected goes with your request.">
             <Toggle bind:checked={cfg.grab_selection} onchange={save} />
           </Row>
-          {#if !isMac}
+          {#if !isMac && !isLinux}
             <Row title="Read the controls on screen" desc={st.uia ? "Uses Windows UI Automation to press buttons by name: faster and exact. Password fields are never read." : "UI Automation is not available on this system."}>
               <Toggle bind:checked={cfg.use_ui_automation} onchange={save} disabled={!st.uia} />
             </Row>
@@ -377,9 +378,15 @@
         <h3>Phone calls</h3>
         <div class="card">
           <p class="phone-intro">
-            Say <b>“call Mom”</b> or <b>“dial 98765 43210”</b>. Breakpoint asks for your OK, then {phoneApp} places the call
-            {isMac ? "through your iPhone (same Apple ID, Wi-Fi and Bluetooth on)" : "through your phone. Pair an Android phone or iPhone in Phone Link first"}.
-            You talk through this {isMac ? "Mac" : "PC"}'s microphone and speakers.
+            {#if isLinux}
+              Say <b>“call Mom”</b> or <b>“dial 98765 43210”</b>. Breakpoint asks for your OK, then opens the number as a
+              <code>tel:</code> link. Linux has no standard calling app, so this works only if an installed app (such as a
+              softphone) handles <code>tel:</code> links.
+            {:else}
+              Say <b>“call Mom”</b> or <b>“dial 98765 43210”</b>. Breakpoint asks for your OK, then {phoneApp} places the call
+              {isMac ? "through your iPhone (same Apple ID, Wi-Fi and Bluetooth on)" : "through your phone. Pair an Android phone or iPhone in Phone Link first"}.
+              You talk through this {isMac ? "Mac" : "PC"}'s microphone and speakers.
+            {/if}
           </p>
           <div class="mappings">
             <div class="local-head">
@@ -393,7 +400,9 @@
               Import contacts (.vcf)
               <input type="file" accept=".vcf,text/vcard,text/x-vcard" hidden onchange={importContacts} />
             </label>
-            <button class="btn sm" onclick={async () => { try { await api.openPhoneApp(); phoneMsg = ""; } catch (e) { phoneMsg = String(e); } }}>Open {phoneApp}</button>
+            {#if !isLinux}
+              <button class="btn sm" onclick={async () => { try { await api.openPhoneApp(); phoneMsg = ""; } catch (e) { phoneMsg = String(e); } }}>Open {phoneApp}</button>
+            {/if}
             {#if phoneMsg}<span class="phone-msg">{phoneMsg}</span>{/if}
           </div>
           <p class="hint">Export contacts from your phone, Google Contacts or iCloud as a .vcf file to import them. They stay on this computer.</p>

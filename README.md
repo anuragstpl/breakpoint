@@ -6,7 +6,7 @@
 
 <p align="center">
   <b>Control your whole computer by voice or text, with any AI model.</b><br>
-  Windows and macOS · Rust + Tauri 2 + Svelte 5 · MIT licence
+  Windows, macOS and Linux · Rust + Tauri 2 + Svelte 5 · MIT licence
 </p>
 
 <p align="center">
@@ -81,6 +81,9 @@ Get the latest version from the [Releases page](https://github.com/anuragstpl/br
 | Windows (managed PCs) | `Breakpoint_x.y.z_x64_en-US.msi` | For IT deployment. |
 | macOS, Apple silicon (M1–M4) | `Breakpoint_x.y.z_aarch64.dmg` | macOS 11 or later. |
 | macOS, Intel | `Breakpoint_x.y.z_x64.dmg` | macOS 11 or later. |
+| Linux, Debian / Ubuntu / Mint | `Breakpoint_x.y.z_amd64.deb` | `sudo apt install ./Breakpoint_*.deb` |
+| Linux, Fedora / openSUSE | `Breakpoint-x.y.z-1.x86_64.rpm` | `sudo dnf install ./Breakpoint-*.rpm` |
+| Linux, any distribution | `Breakpoint_x.y.z_amd64.AppImage` | `chmod +x Breakpoint_*.AppImage`, then run it. |
 
 **The builds are not code-signed yet**, so your system will warn you the first time:
 
@@ -92,14 +95,18 @@ Get the latest version from the [Releases page](https://github.com/anuragstpl/br
 Windows needs the Microsoft Edge WebView2 runtime, which is built into Windows 11 and installed
 automatically on Windows 10 if missing.
 
+**Linux** packages are built for 64-bit x86 on Ubuntu 22.04, so they run on that release and newer
+distributions. Breakpoint works best in an **X11 session** ("Ubuntu on Xorg" at the login screen). Wayland
+doesn't let apps move the mouse or press keys for you, so there it can see the screen but can't act.
+
 ## Quick start
 
 1. **Install and open Breakpoint.** The Settings window opens on first launch. Afterwards, find it in the
-   system tray (Windows) or menu bar (macOS).
+   system tray (Windows and Linux) or menu bar (macOS).
 2. **Pick a model** in **Settings → Model**: choose a provider, paste an API key (or sign in with an
    account), then click **Test connection**. See [Choosing a model](#choosing-a-model).
 3. **On macOS**, grant **Accessibility**, **Screen Recording** and **Microphone** in
-   *System Settings → Privacy & Security*.
+   *System Settings → Privacy & Security*. **On Linux**, log in to an X11 session (see [Download](#download)).
 4. **Give it a task.** Press **Alt+Shift+Space** and type, or just say *"Breakpoint, open the calculator and
    work out 15% of 240"*.
 
@@ -112,8 +119,8 @@ Voice needs a speech-to-text service; the free on-device option works with no ke
   GitHub Models, Ollama, LM Studio, or any OpenAI-compatible server.
 - **Use an account instead of a key:** ChatGPT (via the Codex CLI), Gemini CLI, OpenCode, GitHub
   (`gh auth`), and OpenRouter browser sign-in.
-- API keys are stored in the operating system's keychain (Windows Credential Manager / macOS Keychain),
-  never in files.
+- API keys are stored in the operating system's keychain (Windows Credential Manager, macOS Keychain, or
+  the Secret Service keyring on Linux, such as GNOME Keyring or KWallet), never in files.
 
 **Sees and acts quickly**
 - Streams the model's answer and runs each action as soon as it's written.
@@ -132,7 +139,8 @@ Voice needs a speech-to-text service; the free on-device option works with no ke
 
 **Phone calls**
 - *"Call Mom"*, *"dial 98765 43210"*, *"give Sam a call"*: Breakpoint asks for your OK, then places the call
-  through your own phone (Phone Link on Windows, iPhone via FaceTime on macOS). You talk through the
+  through your own phone (Phone Link on Windows, iPhone via FaceTime on macOS; on Linux only if an installed
+  app handles `tel:` links). You talk through the
   computer's microphone and speakers.
 - Keep a contacts list in Settings, or import one from a `.vcf` export. Names not in the list are looked up
   in Phone Link.
@@ -228,6 +236,9 @@ Breakpoint places calls through your phone, so they use your number and your pho
 3. Say *"Breakpoint, call Mom"*. Breakpoint shows **Call Mom (+91 98765 43210)**; say "yes" or click
    **Allow**, and Phone Link dials.
 
+**Linux** has no standard way to call through a phone. Breakpoint opens the number as a `tel:` link, which
+works only if an installed app, such as a softphone, handles those links.
+
 Every call needs your approval, including calls the agent makes during a task ("call the restaurant on
 this page"). Numbers can also be spoken: *"dial nine eight double seven …"*.
 
@@ -253,9 +264,10 @@ Settings are in **Settings** in the app. They're stored in:
 
 - Windows: `%APPDATA%\Breakpoint\config.json`
 - macOS: `~/Library/Application Support/Breakpoint/config.json`
+- Linux: `~/.config/Breakpoint/config.json`
 
-Whisper models are stored in `%LOCALAPPDATA%\Breakpoint\models` (Windows) or
-`~/Library/Application Support/Breakpoint/models` (macOS).
+Whisper models are stored in `%LOCALAPPDATA%\Breakpoint\models` (Windows),
+`~/Library/Application Support/Breakpoint/models` (macOS) or `~/.local/share/Breakpoint/models` (Linux).
 
 Environment variables override the file: `BREAKPOINT_HOME` (another settings folder), `BREAKPOINT_PROVIDER`,
 `BREAKPOINT_MODEL`, `BREAKPOINT_BASE_URL` and `BREAKPOINT_API_KEY`. Providers also read their usual
@@ -275,13 +287,21 @@ to compile whisper.cpp (CMake and libclang):
   CMAKE = "C:/Program Files/Microsoft Visual Studio/.../CMake/bin/cmake.exe"
   ```
 - **macOS:** `xcode-select --install` and `brew install cmake`. Whisper uses Metal on Apple silicon.
+- **Linux (Debian/Ubuntu):**
+  ```sh
+  sudo apt install libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev patchelf \
+    libxdo-dev libasound2-dev libdbus-1-dev libssl-dev libx11-dev libxcb1-dev libxrandr-dev libxtst-dev \
+    libpipewire-0.3-dev libwayland-dev libegl-dev libgbm-dev libclang-dev clang cmake
+  ```
+  For other distributions, see Tauri's [Linux prerequisites](https://v2.tauri.app/start/prerequisites/#linux)
+  and add the audio, input and screenshot libraries above.
 
 ```sh
 git clone https://github.com/anuragstpl/breakpoint.git
 cd breakpoint
 npm install
 npm run app       # development build with hot reload
-npm run bundle    # installers: NSIS + MSI on Windows, .app + .dmg on macOS
+npm run bundle    # installers: NSIS + MSI on Windows, .app + .dmg on macOS, .deb + .rpm + AppImage on Linux
 ```
 
 Installers are written to `src-tauri/target/release/bundle/`. Windows builds include the Visual C++ runtime
@@ -289,8 +309,8 @@ Installers are written to `src-tauri/target/release/bundle/`. Windows builds inc
 
 **Checks:** `cargo test` in `src-tauri` runs the Rust tests; `npm run check` typechecks the front end.
 
-**Automated builds:** [`.github/workflows/build.yml`](.github/workflows/build.yml) builds Windows and both
-macOS versions on GitHub. Run it from the **Actions** tab, or push a tag such as `v0.2.0` to build and attach
+**Automated builds:** [`.github/workflows/build.yml`](.github/workflows/build.yml) builds Windows, both
+macOS versions and Linux on GitHub. Run it from the **Actions** tab, or push a tag such as `v0.2.0` to build and attach
 the installers to a GitHub release.
 
 ## Project layout
@@ -321,7 +341,10 @@ src-tauri/src/           Rust backend
 
 - **macOS is untested on real hardware.** It builds from the same code; the numbered control list is
   Windows-only, so on a Mac the model works from screenshots alone. Reports and fixes are very welcome.
-- **On-device Whisper runs on the CPU on Windows**: about a second per command on a fast, idle PC, but many
+- **Linux is untested on real hardware** too. It builds in CI; it needs an X11 session to act (Wayland
+  blocks simulated input), and like macOS it works from screenshots alone. Spoken replies use `spd-say` or
+  `espeak-ng` if one is installed.
+- **On-device Whisper runs on the CPU on Windows and Linux**: about a second per command on a fast, idle PC, but many
   seconds on a busy or power-limited laptop. A Groq or Speechify key is faster there.
 - **Local models are slow without a GPU.** A small vision model on a laptop CPU can take minutes per step.
 - **Unsigned builds** trigger SmartScreen and Gatekeeper warnings (see [Download](#download)).

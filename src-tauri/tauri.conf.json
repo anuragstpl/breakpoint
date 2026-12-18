@@ -19,7 +19,15 @@
   },
   "bundle": {
     "active": true,
-    "targets": ["nsis", "msi", "dmg", "app"],
+    "targets": [
+      "nsis",
+      "msi",
+      "dmg",
+      "app",
+      "deb",
+      "rpm",
+      "appimage"
+    ],
     "category": "Productivity",
     "shortDescription": "Voice-controlled desktop agent",
     "longDescription": "Breakpoint sees your screen and uses your mouse and keyboard to do what you ask, with any LLM.",
@@ -31,11 +39,25 @@
       "icons/icon.ico"
     ],
     "windows": {
-      "nsis": { "installMode": "currentUser" }
+      "nsis": {
+        "installMode": "currentUser"
+      }
     },
     "macOS": {
       "minimumSystemVersion": "11.0",
       "infoPlist": "Info.plist"
+    },
+    "linux": {
+      "deb": {
+        "depends": [
+          "libxdo3"
+        ]
+      },
+      "rpm": {
+        "depends": [
+          "libxdo"
+        ]
+      }
     }
   }
 }

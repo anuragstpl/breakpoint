@@ -313,6 +313,14 @@ pub fn speak(text: &str) -> Duration {
     {
         let _ = std::process::Command::new("say").arg(&text).spawn();
     }
+    // Linux: speech-dispatcher if present, else eSpeak NG / eSpeak.
+    #[cfg(not(any(windows, target_os = "macos")))]
+    {
+        let ok = std::process::Command::new("spd-say").arg(&text).spawn().is_ok();
+        if !ok && std::process::Command::new("espeak-ng").arg(&text).spawn().is_err() {
+            let _ = std::process::Command::new("espeak").arg(&text).spawn();
+        }
+    }
     estimate
 }
 

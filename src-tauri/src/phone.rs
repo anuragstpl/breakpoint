@@ -172,7 +172,13 @@ pub fn describe(who: &str) -> String {
 }
 
 /// What the app that places calls is called here, for messages.
-pub const CALLER_APP: &str = if cfg!(target_os = "macos") { "FaceTime" } else { "Phone Link" };
+pub const CALLER_APP: &str = if cfg!(windows) {
+    "Phone Link"
+} else if cfg!(target_os = "macos") {
+    "FaceTime"
+} else {
+    "your calling app"
+};
 
 #[cfg(test)]
 mod tests {

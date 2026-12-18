@@ -20,7 +20,13 @@ const TOOK_OVER: &str = "Not run: the user took over the mouse and keyboard.";
 const STOPPED: &str = "Not run: the user stopped the task.";
 
 pub fn system_prompt(instructions: &str, with_elements: bool) -> String {
-    let os = if cfg!(target_os = "macos") { "macOS" } else { "Windows" };
+    let os = if cfg!(target_os = "macos") {
+        "macOS"
+    } else if cfg!(windows) {
+        "Windows"
+    } else {
+        "Linux"
+    };
     let date = chrono_like_today();
     let mut p = format!(
         "You are Breakpoint, an assistant that operates the user's {os} computer for them. Today is {date}.

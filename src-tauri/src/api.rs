@@ -346,6 +346,9 @@ pub fn stt_remove(id: String) -> R<()> {
 /// Open the app that places calls (Phone Link on Windows, FaceTime on macOS), to pair a phone or check it.
 #[tauri::command]
 pub async fn open_phone_app() -> Result<(), String> {
+    if !cfg!(any(windows, target_os = "macos")) {
+        return Err("Linux has no standard calling app. Calls work if an installed app handles tel: links.".into());
+    }
     let app = if cfg!(target_os = "macos") { "FaceTime" } else { "Phone Link" };
     tokio::task::spawn_blocking(move || crate::apps::open(app).map(|_| ()))
         .await
