@@ -396,6 +396,8 @@ fn restore_focus(engine: &Shared, source: &str) {
         #[cfg(not(windows))]
         {
             let _ = bar.hide();
+            // macOS: hand focus back to the previous app (Linux has no app-level hide).
+            #[cfg(target_os = "macos")]
             let _ = engine.app.hide();
             let b = bar.clone();
             std::thread::spawn(move || {
