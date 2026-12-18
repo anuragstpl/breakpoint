@@ -97,7 +97,9 @@ jobs:
         with:
           node-version: 22
           cache: npm
-          cache-dependency-path: mobile/package-lock.json
+          cache-dependency-path: |
+            package-lock.json
+            mobile/package-lock.json
 
       - uses: actions/setup-java@v4
         with:
@@ -116,7 +118,9 @@ jobs:
       - name: Use the runner's Android NDK
         run: echo "NDK_HOME=$ANDROID_NDK_LATEST_HOME" >> "$GITHUB_ENV"
 
-      - run: npm ci
+      # The ball animations are shared with the desktop app, whose TypeScript settings need its packages.
+      - name: Install packages
+        run: npm ci && npm ci --prefix ..
 
       - name: Release signing key
         env:
@@ -164,7 +168,9 @@ jobs:
         with:
           node-version: 22
           cache: npm
-          cache-dependency-path: mobile/package-lock.json
+          cache-dependency-path: |
+            package-lock.json
+            mobile/package-lock.json
 
       - uses: dtolnay/rust-toolchain@stable
         with:
@@ -175,7 +181,8 @@ jobs:
           workspaces: mobile/src-tauri -> target
           key: ios
 
-      - run: npm ci
+      - name: Install packages
+        run: npm ci && npm ci --prefix ..
 
       - name: Generate the Xcode project
         run: npx tauri ios init --ci
