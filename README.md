@@ -95,8 +95,8 @@ Get the latest version from the [Releases page](https://github.com/anuragstpl/br
 Windows needs the Microsoft Edge WebView2 runtime, which is built into Windows 11 and installed
 automatically on Windows 10 if missing.
 
-**Linux** packages are built for 64-bit x86 on Ubuntu 22.04, so they run on that release and newer
-distributions. Breakpoint works best in an **X11 session** ("Ubuntu on Xorg" at the login screen). Wayland
+**Linux** packages are built for 64-bit x86 on Ubuntu 24.04, so they need that release or a distribution
+of similar age (Debian 13, Fedora 40, Linux Mint 22 or newer). Breakpoint works best in an **X11 session** ("Ubuntu on Xorg" at the login screen). Wayland
 doesn't let apps move the mouse or press keys for you, so there it can see the screen but can't act.
 
 ## Quick start

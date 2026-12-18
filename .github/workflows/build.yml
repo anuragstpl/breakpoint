@@ -26,9 +26,9 @@ jobs:
             os: windows-latest
             target: x86_64-pc-windows-msvc
             bundles: nsis,msi
-          # Ubuntu 22.04 keeps the AppImage and .deb compatible with older distributions.
+          # 24.04: the screenshot library (xcap) needs PipeWire 0.3.65 or later, newer than 22.04 ships.
           - name: linux
-            os: ubuntu-22.04
+            os: ubuntu-24.04
             target: x86_64-unknown-linux-gnu
             bundles: deb,rpm,appimage
     runs-on: ${{ matrix.os }}
